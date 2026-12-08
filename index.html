@@ -152,6 +152,12 @@ input[type=text]{flex:1;min-width:0;font:16px var(--fb);padding:12px 14px;border
 .tile .art .emo{font-size:clamp(40px,12vw,62px);transform:translateY(-8px)}
 .tile .lbl,.pc .l{display:none!important}
 .rstat{font-weight:700;font-size:14px;margin:12px 0 4px}
+.vbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:8px;background:var(--surface);border:2.5px solid var(--edge);border-radius:16px;padding:8px 10px;margin:0 0 14px;box-shadow:3px 3px 0 var(--edge)}
+.vbar.on{background:color-mix(in srgb,var(--good) 16%,var(--surface))}
+.vbar .vico{font-size:24px;flex:none}
+.vbar .vtxt{flex:1;min-width:0;font-size:13px;line-height:1.3}
+.vbar .vtxt strong{font-size:15px}
+.vbar .btn{padding:9px 12px;font-size:15px;box-shadow:2px 2px 0 var(--edge);flex:none}
 .rstat.ok{color:var(--good)}
 .rstat.off{color:#e63946}
 .pstatus{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin:-2px 0 12px}
@@ -277,6 +283,7 @@ input[type=text]{flex:1;min-width:0;font:16px var(--fb);padding:12px 14px;border
 <body>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="voiceBox" hidden></div>
 <script>
 // Each card: "emoji Etichetta=Titolo voce Wikipedia inglese". A leading "!" marks a card that only exists as a real photo.
 const GROUPS=[
@@ -316,7 +323,7 @@ const PEER_OPTS={debug:0,config:{iceServers:[
 const IN_CLAUDE=!!window.claude||/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname);
 const ONLINE=!IN_CLAUDE&&('RTCPeerConnection' in window);
 const REAL_OK=!IN_CLAUDE&&('fetch' in window);
-const APP_VERSION='9';
+const APP_VERSION='10';
 /* Invitati: chi apre un link d'invito vede solo la schermata per entrare in quella partita.
    Il telefono resta in modalità invitato per 12 ore e non può creare partite.
    L'organizzatore usa l'indirizzo con ?host alla fine (oppure ha già creato una stanza su questo telefono). */
@@ -344,7 +351,7 @@ const DECKNAME={reali:'Foto reali',illustrazioni:'Carte illustrate',foto:'Foto d
 const $app=document.getElementById('app');
 
 /* ---------- State ---------- */
-function defaultState(){return{screen:'home',players:[],settings:{rounds:5,images:12,pairs:4,deck:REAL_OK?'reali':'illustrazioni',timer:60},round:1,used:[],board:[],turn:0,choices:[],cur:{pairs:[],pending:null},revealOrder:[],revealIdx:0,roundPts:[],applied:false};}
+function defaultState(){return{screen:'home',players:[],settings:{rounds:5,images:12,pairs:4,deck:REAL_OK?'reali':'illustrazioni',timer:60,voice:1},round:1,used:[],board:[],turn:0,choices:[],cur:{pairs:[],pending:null},revealOrder:[],revealIdx:0,roundPts:[],applied:false};}
 let S=defaultState(), saved=null, hostSaved=null, clientSaved=null, lastScreen=null;
 const UI={myName:'',joinCode:'',joinName:'',photosBack:'home',creditsBack:'home'};
 let PHOTOS=[], PHMAP=new Map();
@@ -671,10 +678,11 @@ function settingsCard(){
     <span class="lab">Carte sul tavolo</span>${seg('images',[9,12,16],st.images)}
     <span class="lab">Coppie per giocatore</span>${seg('pairs',pairOpts,st.pairs)}
     <span class="lab">Tempo per fare le coppie</span>${seg('timer',[[0,'No'],[30,'30 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']],st.timer,'txt')}
+    ${NET.mode==='host'?`<span class="lab">Chat vocale quando si scoprono le coppie</span>${seg('voice',[[1,'Sì'],[0,'No']],st.voice===0?0:1,'txt')}`:''}
   </section>`;
 }
 function summaryCard(st){
-  return `<section class="card"><h2>Regole della partita</h2><div class="summary"><span>${st.rounds} round</span><span>${st.images} carte</span><span>${st.pairs} coppie a testa</span><span>${st.timer?'⏱ '+fmtLong(st.timer):'Senza timer'}</span><span>${esc(DECKNAME[st.deck]||'Carte illustrate')}</span></div></section>`;
+  return `<section class="card"><h2>Regole della partita</h2><div class="summary"><span>${st.rounds} round</span><span>${st.images} carte</span><span>${st.pairs} coppie a testa</span><span>${st.timer?'⏱ '+fmtLong(st.timer):'Senza timer'}</span>${st.voice!==0?'<span>🎙️ Chat vocale alla rivelazione</span>':''}<span>${esc(DECKNAME[st.deck]||'Carte illustrate')}</span></div></section>`;
 }
 function rulesCard(){
   return `<details class="card rules">
@@ -720,7 +728,7 @@ function revealHTML(o){
   const A=item(r.x), B=item(r.y), nm=k=>o.names[k]+(k===o.you?' (tu)':'');
   let pts;
   if(n===1) pts=`<div class="pts zero">0 punti</div><p class="explain">Nessun altro ha fatto questa coppia, quindi ${esc(nm(r.who[0]))} non prende punti.</p>`;
-  else pts=`<div class="pts">+${n-1} ${n-1===1?'punto':'punti'} a testa</div><p class="explain">${n===o.total?'Tutti d’accordo! ':''}Ognuno riceve 1 punto ${n-1===1?'dall’altro giocatore':'da ciascuno degli altri '+(n-1)} con la stessa coppia.</p><p class="say">🗣️ Ora spiegate perché avete abbinato queste due carte!</p>`;
+  else pts=`<div class="pts">+${n-1} ${n-1===1?'punto':'punti'} a testa</div><p class="explain">${n===o.total?'Tutti d’accordo! ':''}Ognuno riceve 1 punto ${n-1===1?'dall’altro giocatore':'da ciascuno degli altri '+(n-1)} con la stessa coppia.</p><p class="say">🗣️ Ora spiegate perché avete abbinato queste due carte!${NET.mode&&P&&P.settings.voice!==0?'<br><span class="small muted">Usate la chat vocale qui sopra</span>':''}</p>`;
   const prev=ord.slice(0,i).reverse().map(q=>`<div class="mini"><span class="mt">${art(q.x)}</span><span class="mt">${art(q.y)}</span><span class="mininames">${q.who.map(k=>esc(o.names[k])).join(', ')}</span><span class="minipts ${q.who.length===1?'zero':''}">+${q.who.length-1}</span></div>`).join('');
   return `<p class="prog">Coppia ${i+1} di ${ord.length}</p>
     <div class="reveal ${n>1?'shared':''}">
@@ -777,7 +785,7 @@ home(){
   </section>
   ${rulesCard()}
   ${REAL_OK?'<p class="foot">Foto reali da Wikipedia e Wikimedia Commons, con licenze libere. Autori e licenze nei «Crediti delle foto» a fine round.</p>':''}
-  <p class="foot">Versione 9</p>`;
+  <p class="foot">Versione 10</p>`;
 },
 setup(){
   const p=S.players;
@@ -921,7 +929,7 @@ online(){
   }
   const banner=(NET.mode==='client'&&NET.status==='reconnecting')?'<div class="banner">Connessione persa, mi ricollego…</div>'
     :(NET.mode==='host'&&NET.status==='offline')?'<div class="banner">Connessione instabile…</div>':'';
-  return banner+OV[P.phase]();
+  return banner+voiceBar()+OV[P.phase]();
 }
 };
 
@@ -958,10 +966,12 @@ pick(){
       ${timerHTML(true)}
       <p class="muted">Pronti ${n} su ${act.length}. Aspettiamo gli altri…</p>
       <div class="plist">${P.players.map((p,i)=>`<div class="prow ${p.online?'':'dim'}">${dotN(i,p.name)}<span class="pn">${esc(p.name)}${i===P.you?' <span class="muted small">(tu)</span>':''}</span><span class="st">${!p.online?'📴':p.submitted?'✅':'⏳'}</span></div>`).join('')}</div>
+      ${P.settings.voice!==0?'<p class="small muted">🔒 La chat vocale si riapre quando si scoprono le coppie.</p>':''}
       ${NET.mode==='host'?`<button class="btn ghost" data-act="forceReveal">Non aspettare: scopri adesso</button>`:''}
     </div>`;
   }
-  return pickHTML({roundTxt:`Round ${P.round} di ${P.settings.rounds}`,name:me.name,ci:P.you,board:P.board,cur:OC,K:P.settings.pairs,act:'oSubmit',label:'Invia le coppie'});
+  return pickHTML({roundTxt:`Round ${P.round} di ${P.settings.rounds}`,name:me.name,ci:P.you,board:P.board,cur:OC,K:P.settings.pairs,act:'oSubmit',label:'Invia le coppie'})
+    +(P.settings.voice!==0?'<p class="tip">🔒 La chat vocale è chiusa mentre si scelgono le coppie: si riapre quando si scoprono.</p>':'');
 },
 reveal(){
   const host=NET.mode==='host', names=P.players.map(p=>p.name);
@@ -1084,7 +1094,8 @@ function cleanupNet(){
   try{n.conn&&n.conn.close();}catch(e){}
   Object.values(n.conns).forEach(c=>{try{c.close();}catch(e){}});
   try{n.peer&&n.peer.destroy();}catch(e){}
-  NET=freshNet(); G=null; P=null; deadline=null; MEDIA.clear();
+  if(VOICE.on||VOICE.stream) leaveVoice(true);
+  NET=freshNet(); G=null; P=null; deadline=null; MEDIA.clear(); VOICE.open=false;
   OC={round:0,pairs:[],pending:null,submitted:false,sent:null};
   try{wl&&wl.release();}catch(e){} wl=null;
 }
@@ -1098,6 +1109,10 @@ function applyP(s){
     const me=s.players[s.you];
     if(NET.mode==='client'&&OC.submitted&&me&&!me.submitted&&OC.sent) sendSubmit(OC.sent);
   } else deadline=null;
+  const wasOpen=VOICE.open; VOICE.open=voiceAllowed();
+  if(VOICE.open&&!wasOpen&&P.settings.voice!==0&&P.phase==='reveal') toast(VOICE.on?'🎙️ Chat vocale aperta: discutete le coppie!':'🎙️ Chat vocale aperta: entra per discutere le coppie');
+  if(P.settings.voice===0&&VOICE.on) leaveVoice(true);
+  voiceSync();
   if(S.screen==='online') render();
 }
 function onlineExpire(){
@@ -1115,10 +1130,89 @@ function submitOnline(force){
 }
 function sendSubmit(pairs){try{if(NET.conn&&NET.conn.open)NET.conn.send({t:'submit',round:P.round,pairs});}catch(e){}}
 
+/* ---------- Chat vocale ----------
+   Rete a maglia: ogni coppia di giocatori in chat ha una chiamata audio diretta.
+   Bloccata mentre si scelgono le coppie, aperta quando si scoprono e nella classifica. */
+const VOICE={on:false,open:false,stream:null,mic:false,muted:false,blocked:false,calls:{},audios:{}};
+function voiceAllowed(){return !!P&&P.settings.voice!==0&&['reveal','scores','final'].includes(P.phase);}
+function sendVoice(){
+  const st={on:VOICE.on,muted:VOICE.muted,mic:VOICE.mic};
+  if(NET.mode==='host') hostVoice(NET.pid,st);
+  else{try{if(NET.conn&&NET.conn.open)NET.conn.send(Object.assign({t:'voice'},st));}catch(e){}}
+}
+function attachAudio(id,stream){
+  let a=VOICE.audios[id];
+  if(!a){a=document.createElement('audio');a.autoplay=true;a.setAttribute('playsinline','');document.getElementById('voiceBox').appendChild(a);VOICE.audios[id]=a;}
+  a.srcObject=stream; a.muted=!voiceAllowed();
+  const pr=a.play(); if(pr&&pr.catch) pr.catch(()=>{VOICE.blocked=true;scheduleRender();});
+}
+function dropAudio(id){const a=VOICE.audios[id];if(a){try{a.srcObject=null;a.remove();}catch(e){}delete VOICE.audios[id];}}
+function hookCall(call){
+  const id=call.peer; VOICE.calls[id]=call;
+  call.on('stream',st=>{if(VOICE.calls[id]===call)attachAudio(id,st);});
+  const end=()=>{if(VOICE.calls[id]===call){delete VOICE.calls[id];dropAudio(id);setTimeout(voiceSync,1500);}};
+  call.on('close',end); call.on('error',end);
+}
+function onIncomingCall(call){
+  const known=P&&P.players.some(p=>p.peerId===call.peer&&p.voice);
+  if(!VOICE.on||!known){try{call.close();}catch(e){}return;}
+  const old=VOICE.calls[call.peer]; if(old&&old!==call){delete VOICE.calls[call.peer];try{old.close();}catch(e){}}
+  try{call.answer(VOICE.stream||undefined);}catch(e){return;}
+  hookCall(call);
+}
+function voiceSync(){
+  const open=voiceAllowed();
+  if(VOICE.stream) VOICE.stream.getAudioTracks().forEach(t=>{t.enabled=open&&!VOICE.muted;});
+  Object.values(VOICE.audios).forEach(a=>{a.muted=!open;});
+  if(!VOICE.on||!P||!NET.peer||!NET.peer.open){if(!VOICE.on)closeCalls();return;}
+  const myId=NET.peer.id;
+  const others=P.players.filter((p,i)=>i!==P.you&&p.online&&p.voice&&p.peerId&&p.peerId!==myId);
+  const want=new Set(others.map(p=>p.peerId));
+  Object.keys(VOICE.calls).forEach(id=>{if(!want.has(id)){const c=VOICE.calls[id];delete VOICE.calls[id];try{c.close();}catch(e){}dropAudio(id);}});
+  others.forEach(p=>{
+    if(VOICE.calls[p.peerId]||!VOICE.stream) return;
+    if(p.mic&&!(myId<p.peerId)) return;   // tra due microfoni chiama quello con l'id "minore"
+    try{const call=NET.peer.call(p.peerId,VOICE.stream,{metadata:{v:1}});if(call)hookCall(call);}catch(e){}
+  });
+}
+function closeCalls(){
+  Object.keys(VOICE.calls).forEach(id=>{const c=VOICE.calls[id];delete VOICE.calls[id];try{c.close();}catch(e){}});
+  Object.keys(VOICE.audios).forEach(dropAudio);
+}
+async function joinVoice(){
+  if(!voiceAllowed()) return;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Questo browser non supporta la chat vocale: apri il gioco in Safari o Chrome');return;}
+  try{
+    VOICE.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+    VOICE.mic=true;
+  }catch(e){VOICE.stream=null;VOICE.mic=false;toast('Senza il permesso del microfono puoi solo ascoltare');}
+  VOICE.on=true; VOICE.muted=false; VOICE.blocked=false;
+  Object.values(VOICE.audios).forEach(a=>{const r=a.play();if(r&&r.catch)r.catch(()=>{});});
+  sendVoice(); voiceSync(); render();
+}
+function leaveVoice(silent){
+  VOICE.on=false; VOICE.muted=false;
+  if(VOICE.stream){VOICE.stream.getTracks().forEach(t=>{try{t.stop();}catch(e){}});VOICE.stream=null;}
+  VOICE.mic=false; closeCalls();
+  if(!silent) sendVoice();
+  if(S.screen==='online') render();
+}
+function voiceBar(){
+  if(!P||P.settings.voice===0||!voiceAllowed()) return '';
+  const inVoice=P.players.map((p,i)=>({p,i})).filter(x=>x.p.voice&&x.p.online);
+  const names=inVoice.map(x=>esc(x.i===P.you?'tu':x.p.name)+(x.p.mic?(x.p.muted?' 🔇':''):' 👂')).join(', ');
+  if(!VOICE.on) return `<div class="vbar"><span class="vico" aria-hidden="true">🎙️</span><span class="vtxt"><strong>Chat vocale aperta</strong><br>${inVoice.length?'In chat: '+names:'Entra e discutete le coppie'}</span><button class="btn primary" data-act="voiceJoin">Entra</button></div>`;
+  const live=Object.keys(VOICE.calls).length;
+  return `<div class="vbar on"><span class="vico" aria-hidden="true">${VOICE.mic?(VOICE.muted?'🔇':'🎙️'):'👂'}</span><span class="vtxt"><strong>${VOICE.mic?(VOICE.muted?'Microfono spento':'Sei in chat vocale'):'Stai solo ascoltando'}</strong><br>${inVoice.length>1?'In chat: '+names:'Aspettiamo gli altri…'}${live?'':inVoice.length>1?' (collegamento…)':''}</span>
+    ${VOICE.blocked?'<button class="btn sun" data-act="voiceUnblock">🔊 Sentili</button>':''}
+    ${VOICE.mic?`<button class="btn" data-act="voiceMute" aria-label="${VOICE.muted?'Riattiva microfono':'Spegni microfono'}">${VOICE.muted?'🎙️':'🔇'}</button>`:''}
+    <button class="btn" data-act="voiceLeave">Esci</button></div>`;
+}
+
 /* ---------- Online: host ---------- */
 function pubState(you){
   return {code:G.code,settings:G.settings,phase:G.phase,round:G.round,board:G.board,
-    players:G.players.map(p=>({name:p.name,total:p.total,online:p.online,submitted:p.pid in G.subs,host:!!p.host})),
+    players:G.players.map(p=>({name:p.name,total:p.total,online:p.online,submitted:p.pid in G.subs,host:!!p.host,peerId:p.peerId||'',voice:!!(p.online&&p.voice),muted:!!p.muted,mic:!!p.mic})),
     timeLeft:G.phase==='pick'&&G.deadline?Math.max(0,G.deadline-Date.now()):null,
     revealOrder:(G.phase==='reveal'||G.phase==='scores'||G.phase==='final')?G.revealOrder:[],
     revealIdx:G.revealIdx,roundPts:G.roundPts,you};
@@ -1142,7 +1236,8 @@ function openHost(resume){
   clearTimeout(NET.hostRetryT);
   const p=new Peer(PEER_PREFIX+G.code.toLowerCase(),PEER_OPTS);
   NET.peer=p;
-  p.on('open',()=>{if(NET.peer!==p)return;NET.status='ok';NET.tries=0;NET.hostOpened=true;broadcast();});
+  p.on('open',()=>{if(NET.peer!==p)return;NET.status='ok';NET.tries=0;NET.hostOpened=true;const me=G.players.find(x=>x.host);if(me)me.peerId=p.id;broadcast();});
+  p.on('call',onIncomingCall);
   p.on('connection',c=>{
     c.on('data',m=>{try{hostMsg(c,m);}catch(e){}});
     c.on('close',()=>hostClose(c));
@@ -1186,7 +1281,9 @@ function hostMsg(c,m){
     if(i<0){
       if(G.players.length>=MAXP){try{c.send({t:'error',msg:'La partita è piena.'});}catch(e){}return;}
       G.players.push({pid,name:uniqName(name,pid),total:0,online:true});
+      i=G.players.length-1;
     } else G.players[i].online=true;
+    {const pk=String(m.peerId||'');G.players[i].peerId=/^[\w-]{1,80}$/.test(pk)?pk:'';G.players[i].voice=false;}
     if(NET.conns[pid]&&NET.conns[pid]!==c){const old=NET.conns[pid];old.pid=null;try{old.close();}catch(e){}}
     NET.conns[pid]=c; c.pid=pid; NET.seen[pid]=Date.now();
     sendMedia(c); broadcast(); return;
@@ -1195,6 +1292,7 @@ function hostMsg(c,m){
   NET.seen[pid]=Date.now();
   if(m.t==='ping') return;
   if(m.t==='submit') hostSubmit(pid,Number(m.round),m.pairs);
+  else if(m.t==='voice') hostVoice(pid,m);
   else if(m.t==='leave') dropPlayer(pid,true);
 }
 function hostClose(c){
@@ -1206,8 +1304,12 @@ function dropPlayer(pid,left){
   const i=G.players.findIndex(p=>p.pid===pid); if(i<0) return;
   if(left){const c=NET.conns[pid];delete NET.conns[pid];if(c){c.pid=null;try{c.close();}catch(e){}}}
   if(left&&G.phase==='lobby') G.players.splice(i,1);
-  else G.players[i].online=false;
+  else {G.players[i].online=false;G.players[i].voice=false;}
   if(!checkAll()) broadcast();
+}
+function hostVoice(pid,m){
+  const p=G&&G.players.find(x=>x.pid===pid); if(!p) return;
+  p.voice=!!m.on; p.muted=!!m.muted; p.mic=!!m.mic; broadcast();
 }
 function hostSubmit(pid,round,pairs){
   if(!G||G.phase!=='pick'||round!==G.round||(pid in G.subs)) return;
@@ -1251,10 +1353,10 @@ function goScoresHost(){
 function san(s){
   const n=(v,d=0)=>{v=Number(v);return isFinite(v)?v:d;}, st=s.settings||{};
   return {code:String(s.code||'').replace(/[^A-Z]/g,'').slice(0,4),
-    settings:{rounds:n(st.rounds,5),images:n(st.images,12),pairs:n(st.pairs,4),timer:n(st.timer,0),deck:String(st.deck||'')},
+    settings:{rounds:n(st.rounds,5),images:n(st.images,12),pairs:n(st.pairs,4),timer:n(st.timer,0),deck:String(st.deck||''),voice:n(st.voice,1)},
     phase:['lobby','pick','reveal','scores','final'].includes(s.phase)?s.phase:'lobby',
     round:n(s.round),board:(Array.isArray(s.board)?s.board:[]).slice(0,16).map(String),
-    players:(Array.isArray(s.players)?s.players:[]).slice(0,MAXP).map(p=>({name:String(p.name||'').slice(0,20),total:n(p.total),online:!!p.online,submitted:!!p.submitted,host:!!p.host})),
+    players:(Array.isArray(s.players)?s.players:[]).slice(0,MAXP).map(p=>({name:String(p.name||'').slice(0,20),total:n(p.total),online:!!p.online,submitted:!!p.submitted,host:!!p.host,peerId:/^[\w-]{1,80}$/.test(String(p.peerId||''))?String(p.peerId):'',voice:!!p.voice,muted:!!p.muted,mic:!!p.mic})),
     timeLeft:s.timeLeft==null?null:n(s.timeLeft),
     revealOrder:(Array.isArray(s.revealOrder)?s.revealOrder:[]).slice(0,100).map(q=>({x:String(q.x),y:String(q.y),who:(Array.isArray(q.who)?q.who:[]).map(v=>n(v,-1)).filter(v=>v>=0&&v<MAXP)})).filter(q=>q.who.length),
     revealIdx:n(s.revealIdx,-1),roundPts:(Array.isArray(s.roundPts)?s.roundPts:[]).map(v=>n(v)),you:n(s.you)};
@@ -1292,7 +1394,7 @@ function connectClient(){
     const c=NET.peer.connect(PEER_PREFIX+NET.code.toLowerCase(),{reliable:true,serialization:'json'});
     NET.conn=c; let opened=false;
     const to=setTimeout(()=>{if(!opened&&NET.conn===c){NET.conn=null;try{c.close();}catch(e){}NET.connecting=false;clientDrop();}},20000);
-    c.on('open',()=>{opened=true;clearTimeout(to);if(NET.conn!==c)return;NET.connecting=false;NET.attempts=0;NET.status='ok';NET.lastHeard=Date.now();try{c.send({t:'join',pid:NET.pid,name:NET.name});}catch(e){}if(S.screen==='online')render();});
+    c.on('open',()=>{opened=true;clearTimeout(to);if(NET.conn!==c)return;NET.connecting=false;NET.attempts=0;NET.status='ok';NET.lastHeard=Date.now();try{c.send({t:'join',pid:NET.pid,name:NET.name,peerId:NET.peer&&NET.peer.id});if(VOICE.on)sendVoice();}catch(e){}if(S.screen==='online')render();});
     c.on('data',m=>{if(NET.conn===c){try{clientMsg(m);}catch(e){}}});
     c.on('close',()=>{clearTimeout(to);if(NET.conn===c){NET.conn=null;NET.connecting=false;clientDrop();}});
     c.on('error',()=>{});
@@ -1302,6 +1404,7 @@ function connectClient(){
   try{p&&p.destroy();}catch(e){}
   const np=new Peer(PEER_OPTS); NET.peer=np;
   np.on('open',()=>{if(NET.peer===np)go();});
+  np.on('call',onIncomingCall);
   np.on('error',e=>{
     if(NET.peer!==np) return;
     NET.connecting=false; NET.conn=null;
@@ -1323,6 +1426,10 @@ function connectClient(){
 const GUEST_BLOCK=['start','resume','photos','ready','confirm','reveal','next','all','nextRound','final','rematch','newgame','quit','goHost','createRoom','resumeRoom','discardRoom','retryHost','share','kick','oStart','forceReveal','oReveal','oNext','oAll','oNextRound','closeRoom','rejoin','add','rm'];
 const A={
   nav(el){if(GUEST_MODE){S.screen='join';render();return;}S.screen=el.dataset.to||'home';NET.error='';render();},
+  voiceJoin(){joinVoice();},
+  voiceLeave(){leaveVoice(false);},
+  voiceMute(){VOICE.muted=!VOICE.muted;voiceSync();sendVoice();render();},
+  voiceUnblock(){VOICE.blocked=false;Object.values(VOICE.audios).forEach(a=>{const r=a.play();if(r&&r.catch)r.catch(()=>{VOICE.blocked=true;});});render();},
   guestRetry(){NET.error='';UI.joinCode=GUEST_CODE;S.screen='join';render();A.joinRoom();},
   add(){
     const inp=document.getElementById('newName'); if(!inp) return;
@@ -1336,6 +1443,7 @@ const A={
   set(el){
     const k=el.dataset.k;
     S.settings[k]=k==='deck'?el.dataset.v:+el.dataset.v;
+    if(k==='voice'&&S.settings.voice===0&&VOICE.on) leaveVoice(true);
     const mp=Math.floor(S.settings.images/2); if(S.settings.pairs>mp) S.settings.pairs=mp;
     if(k==='deck'&&S.settings.deck!=='illustrazioni') setTimeout(()=>{prefetchAll().catch(()=>{});},50);
     if(NET.mode==='host'&&G&&G.phase==='lobby'){G.settings=Object.assign({},S.settings);broadcast();}
