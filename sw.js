@@ -1,6 +1,6 @@
 // Stessa Idea: cache per giocare anche offline.
 // Quando modifichi index.html, aumenta il numero di versione qui sotto.
-const CACHE = 'stessa-idea-v1';
+const CACHE = 'stessa-idea-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -24,8 +24,13 @@ self.addEventListener('activate', e => {
 });
 
 // Risponde subito dalla cache e intanto scarica la versione aggiornata.
+// Mette in cache solo i file del gioco, i font, le librerie dai CDN e le foto di Wikipedia.
+// Tutto il resto (per esempio il server che collega i telefoni) passa diretto.
+const CDN = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|upload\.wikimedia\.org|en\.wikipedia\.org)$/;
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin !== self.location.origin && !CDN.test(url.hostname)) return;
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(e.request).then(hit => {
