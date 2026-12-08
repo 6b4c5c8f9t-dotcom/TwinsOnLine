@@ -1,7 +1,7 @@
 // Stessa Idea: cache per giocare anche offline.
 // I file del gioco arrivano sempre dalla rete quando c'è connessione; il numero qui sotto
 // serve a svuotare la cache vecchia quando cambi questo file.
-const CACHE = 'stessa-idea-v9';
+const CACHE = 'stessa-idea-v10';
 const ASSETS = [
   './',
   './index.html',
