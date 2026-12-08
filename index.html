@@ -150,7 +150,8 @@ input[type=text]{flex:1;min-width:0;font:16px var(--fb);padding:12px 14px;border
 .tile{position:relative;aspect-ratio:1;border:2.5px solid var(--edge);border-radius:18px;padding:0;overflow:hidden;background:var(--surface);box-shadow:3px 3px 0 var(--edge);cursor:pointer;transition:transform .08s,box-shadow .08s,opacity .15s}
 .tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .tile .art .emo{font-size:clamp(40px,12vw,62px);transform:translateY(-8px)}
-.tile .lbl{position:absolute;left:6px;right:6px;bottom:6px;font-size:11px;font-weight:700;color:#1b1f4a;background:rgba(255,255,255,.86);border-radius:8px;padding:2px 4px;text-align:center;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile .lbl,.pc .l{display:none!important}
+.pstatus{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin:-2px 0 12px}
 .grid[data-cols="4"] .tile .art .emo{font-size:clamp(30px,9vw,46px);transform:translateY(-6px)}
 .grid[data-cols="4"] .tile .lbl{font-size:10px;left:4px;right:4px;bottom:4px}
 .tile.paired::after,.tile.pending::after{content:"";position:absolute;inset:0;border-radius:15px;pointer-events:none}
@@ -307,7 +308,7 @@ const PEER_PREFIX='stessa-idea-', CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ';
 const IN_CLAUDE=!!window.claude||/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname);
 const ONLINE=!IN_CLAUDE&&('RTCPeerConnection' in window);
 const REAL_OK=!IN_CLAUDE&&('fetch' in window);
-const WKEY='stessa-idea-wiki-v1';
+const WKEY='stessa-idea-wiki-v2';
 const WIKI_API='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*';
 const DECKNAME={reali:'Foto reali',illustrazioni:'Carte illustrate',foto:'Foto dell’host',misto:'Foto dell’host e foto reali'};
 const $app=document.getElementById('app');
@@ -398,9 +399,8 @@ function item(id){
 function art(id){
   const it=item(id);
   if(it.kind==='e'){
-    const w=it.w&&isReal()?WIKI[it.w]:null, ok=w&&w.s&&w.s.indexOf('https://upload.wikimedia.org/')===0&&!DEAD.has(w.s);
-    const big=ok&&!BIGFAIL.has(w.s)?bigThumb(w.s):'';
-    const img=ok?`<img class="real" src="${esc(big||w.s)}" data-base="${esc(w.s)}" data-alt="${big&&big!==w.s?esc(w.s):''}" alt="" draggable="false" onload="this.classList.add('ok')" onerror="realFail(this)">`:'';
+    const rp=it.w&&isReal()?realPair(POOL[+id.slice(1)]):null;
+    const img=rp?`<img class="real" src="${esc(rp.src)}" data-alt="${esc(rp.alt)}" alt="" draggable="false" onload="this.classList.add('ok')" onerror="realFail(this)">`:'';
     return `<span class="art" style="--g1:${it.g[1]};--g2:${it.g[2]}"><span class="emo">${it.e}</span>${img}</span>`;
   }
   if(it.kind==='p') return `<span class="art ph"><img src="${it.src}" alt="" draggable="false"></span>`;
@@ -420,67 +420,128 @@ function makeBoard(st,used){
   return b;
 }
 
-/* ---------- Real photos from Wikipedia / Wikimedia Commons ---------- */
+/* ---------- Real photos from Wikipedia / Wikidata / Wikimedia Commons ---------- */
+// Per ogni carta: voce di Wikipedia -> elemento Wikidata -> immagine rappresentativa (P18),
+// altrimenti l'immagine principale della voce. La miniatura arriva dall'API imageinfo
+// a 500 px, una delle larghezze standard accettate dai server di Wikimedia.
 let WIKI={};
-const BIGFAIL=new Set(), DEAD=new Set();
-function realFail(img){
-  const base=img.dataset.base;
-  if(img.dataset.alt){BIGFAIL.add(base);img.src=img.dataset.alt;img.dataset.alt='';}
-  else{DEAD.add(base);img.remove();}
-}
+const DEAD=new Set();
+function realFail(img){DEAD.add(img.getAttribute('src'));if(img.dataset.alt){const a=img.dataset.alt;img.dataset.alt='';img.src=a;}else img.remove();}
 try{WIKI=JSON.parse(localStorage.getItem(WKEY)||'{}')||{};}catch(e){}
 const wikiPending=new Set(), wikiFail={};
 function curDeck(){return (NET.mode&&P)?P.settings.deck:S.settings.deck;}
 function isReal(){return REAL_OK&&curDeck()!=='illustrazioni';}
-function bigThumb(src){return /\/thumb\//.test(src)?src.replace(/\/\d+px-([^\/]+)$/,'/500px-$1'):src;}
+function realPair(p){
+  const w=p&&p[3]&&WIKI[p[3]]; if(!w) return null;
+  const a=w.s&&w.s.indexOf('https://upload.wikimedia.org/')===0?w.s:'', b=w.f?filePath(w.f):'';
+  const list=[a,b].filter(x=>x&&!DEAD.has(x));
+  return list.length?{src:list[0],alt:list[1]||''}:null;
+}
+function realSrc(p){const r=realPair(p);return r?r.src:'';}
+function hasPhoto(id){
+  if(id[0]==='p') return item(id).kind==='p';
+  return isReal()&&!!realSrc(POOL[+id.slice(1)]);
+}
+const wikiStatus={err:''};
+function getJSON(url,ms){
+  const c=('AbortController' in window)?new AbortController():null, to=c?setTimeout(()=>c.abort(),ms||15000):0;
+  return fetch(url,c?{signal:c.signal}:{}).then(r=>{if(!r.ok)throw new Error('errore '+r.status);return r.json();})
+    .catch(e=>{throw new Error(e&&e.name==='AbortError'?'tempo scaduto':(e&&e.message)||'rete non raggiungibile');})
+    .finally(()=>clearTimeout(to));
+}
+function hasEntry(t){const w=WIKI[t];return !!w&&(!!w.s||!!w.f||Date.now()-(w.t||0)<12*3600e3);}
+function filePath(f){return 'https://en.wikipedia.org/wiki/Special:FilePath/'+encodeURIComponent(String(f).replace(/ /g,'_'))+'?width=500';}
+function stripHTML(h){if(!h)return '';try{return new DOMParser().parseFromString(String(h),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,90);}catch(e){return '';}}
+function wantTitles(ids){
+  return [...new Set(ids.filter(id=>id[0]==='e').map(id=>POOL[+id.slice(1)]).filter(p=>p&&p[3]).map(p=>p[3]))]
+    .filter(t=>!hasEntry(t)&&!wikiPending.has(t)&&!(Date.now()-(wikiFail[t]||0)<60000));
+}
+function saveWiki(){try{localStorage.setItem(WKEY,JSON.stringify(WIKI));}catch(e){}}
 function ensureWiki(ids){
   if(!REAL_OK) return Promise.resolve();
-  const titles=[...new Set(ids.filter(id=>id[0]==='e').map(id=>POOL[+id.slice(1)]).filter(p=>p&&p[3]).map(p=>p[3]))]
-    .filter(t=>!(t in WIKI)&&!wikiPending.has(t)&&!(Date.now()-(wikiFail[t]||0)<60000));
+  const titles=wantTitles(ids);
   if(!titles.length){preloadReal(ids);return Promise.resolve();}
-  const batches=[]; for(let i=0;i<titles.length;i+=50) batches.push(titles.slice(i,i+50));
+  const batches=[]; for(let i=0;i<titles.length;i+=25) batches.push(titles.slice(i,i+25));
   return Promise.all(batches.map(fetchWikiBatch)).then(r=>{
-    if(!r.some(Boolean)) return;
-    try{localStorage.setItem(WKEY,JSON.stringify(WIKI));}catch(e){}
-    preloadReal(ids); renderSoon();
+    if(r.some(Boolean)) preloadReal(ids);
   });
 }
-function fetchWikiBatch(ts){
+let prefetching=false;
+async function prefetchAll(){
+  if(!isReal()) return;
+  if(prefetching) return; prefetching=true;
+  try{
+    const titles=wantTitles(POOL.map((_,i)=>'e'+i));
+    for(let i=0;i<titles.length;i+=25){
+      const ok=await fetchWikiBatch(titles.slice(i,i+25).filter(t=>!hasEntry(t)&&!wikiPending.has(t)));
+      if(!ok) return;
+    }
+  }finally{prefetching=false;renderSoon();}
+}
+const IMG_OK=/\.(jpe?g|png|webp|tiff?)$/i;
+async function fetchWikiBatch(ts){
+  if(!ts.length) return true;
   ts.forEach(t=>wikiPending.add(t));
-  const url=WIKI_API+'&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=500&pilimit=50&redirects=1&titles='+encodeURIComponent(ts.join('|'));
-  return fetch(url).then(r=>r.json()).then(d=>{
+  try{
+    // 1) Wikipedia: elemento Wikidata e immagine principale della voce
+    const d=await getJSON(WIKI_API+'&prop=pageprops%7Cpageimages&ppprop=wikibase_item&piprop=name&redirects=1&titles='+encodeURIComponent(ts.join('|')));
     const q=(d&&d.query)||{}, map={};
     ts.forEach(t=>{map[t]=t;});
     const follow=arr=>(arr||[]).forEach(x=>{Object.keys(map).forEach(k=>{if(map[k]===x.from)map[k]=x.to;});});
     follow(q.normalized); follow(q.redirects);
     const byTitle={}; Object.values(q.pages||{}).forEach(pg=>{byTitle[pg.title]=pg;});
-    ts.forEach(t=>{const pg=byTitle[map[t]];WIKI[t]=pg&&pg.thumbnail&&pg.thumbnail.source?{s:String(pg.thumbnail.source),f:String(pg.pageimage||''),p:String(pg.title||t)}:{s:''};});
+    const info={};
+    ts.forEach(t=>{const pg=byTitle[map[t]]||{};info[t]={qid:String((pg.pageprops&&pg.pageprops.wikibase_item)||''),pi:String(pg.pageimage||'').replace(/_/g,' '),page:String(pg.title||t)};});
+    // 2) Wikidata: immagine rappresentativa (P18), di solito una foto
+    const qids=[...new Set(Object.values(info).map(x=>x.qid).filter(x=>/^Q\d+$/.test(x)))], p18={};
+    if(qids.length){
+      try{
+        const sparql='SELECT ?item ?img WHERE { VALUES ?item { '+qids.map(x=>'wd:'+x).join(' ')+' } ?item wdt:P18 ?img }';
+        const w=await getJSON('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(sparql));
+        ((w&&w.results&&w.results.bindings)||[]).forEach(bd=>{
+          const id=String(bd.item&&bd.item.value||'').split('/').pop(), u=String(bd.img&&bd.img.value||''), k=u.indexOf('Special:FilePath/');
+          if(!/^Q\d+$/.test(id)||k<0) return;
+          let f=''; try{f=decodeURIComponent(u.slice(k+17)).replace(/_/g,' ');}catch(e){return;}
+          (p18[id]=p18[id]||[]).push(f);
+        });
+      }catch(e){}
+    }
+    const choice={};
+    ts.forEach(t=>{
+      const x=info[t], cands=(p18[x.qid]||[]).concat(x.pi?[x.pi]:[]);
+      choice[t]=cands.find(f=>IMG_OK.test(f))||cands[0]||'';
+    });
+    // 3) Commons: miniatura a larghezza standard + autore e licenza
+    const files=[...new Set(Object.values(choice).filter(Boolean))], ii={};
+    if(files.length) try{
+      const r=await getJSON(WIKI_API+'&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=500&iiextmetadatafilter=Artist%7CLicenseShortName&titles='+encodeURIComponent(files.map(f=>'File:'+f).join('|')));
+      const rq=(r&&r.query)||{}, back={};
+      (rq.normalized||[]).forEach(n=>{back[n.to]=n.from;});
+      Object.values(rq.pages||{}).forEach(pg=>{
+        const inf=pg.imageinfo&&pg.imageinfo[0]; if(!inf) return;
+        const em=inf.extmetadata||{}, v={s:String(inf.thumburl||inf.url||''),a:stripHTML(em.Artist&&em.Artist.value),l:stripHTML(em.LicenseShortName&&em.LicenseShortName.value)};
+        ii[String(pg.title||'').replace(/^File:/,'')]=v;
+        if(back[pg.title]) ii[String(back[pg.title]).replace(/^File:/,'')]=v;
+      });
+    }catch(e){wikiStatus.err=String(e&&e.message||'errore');}
+    const now=Date.now();
+    ts.forEach(t=>{const f=choice[t], v=f&&ii[f];WIKI[t]=v&&v.s?{s:v.s,f,a:v.a,l:v.l,p:info[t].page}:f?{s:'',f,p:info[t].page}:{s:'',t:now};});
+    wikiStatus.err=''; saveWiki();
     return true;
-  }).catch(()=>{const now=Date.now();ts.forEach(t=>{wikiFail[t]=now;});return false;}).finally(()=>ts.forEach(t=>wikiPending.delete(t)));
+  }catch(e){
+    const now=Date.now(); ts.forEach(t=>{wikiFail[t]=now;}); wikiStatus.err=String(e&&e.message||'errore'); return false;
+  }finally{
+    ts.forEach(t=>wikiPending.delete(t)); renderSoon();
+  }
 }
 function preloadReal(ids){
   if(!isReal()) return;
-  ids.forEach(id=>{if(id[0]!=='e')return;const p=POOL[+id.slice(1)],w=p&&p[3]&&WIKI[p[3]];if(w&&w.s){const i=new Image();i.src=bigThumb(w.s);}});
+  ids.forEach(id=>{if(id[0]!=='e')return;const src=realSrc(POOL[+id.slice(1)]);if(src){const i=new Image();i.src=src;}});
 }
 let rs=null;
 function renderSoon(){
   if(rs) return;
   rs=requestAnimationFrame(()=>{rs=null;const a=document.activeElement;if(a&&a.tagName==='INPUT')return;render();});
-}
-const CRED={};
-function stripHTML(h){if(!h)return '';try{return new DOMParser().parseFromString(String(h),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,90);}catch(e){return '';}}
-function loadCredits(ids){
-  const files=[...new Set(ids.filter(id=>id[0]==='e').map(id=>{const p=POOL[+id.slice(1)],w=p&&p[3]&&WIKI[p[3]];return w&&w.f?w.f.replace(/_/g,' '):'';}).filter(f=>f&&!(f in CRED)))];
-  if(!files.length) return;
-  files.forEach(f=>{CRED[f]=null;});
-  fetch(WIKI_API+'&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&titles='+encodeURIComponent(files.map(f=>'File:'+f).join('|')))
-    .then(r=>r.json()).then(d=>{
-      Object.values((d&&d.query&&d.query.pages)||{}).forEach(pg=>{
-        const em=(pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].extmetadata)||{};
-        const k=String(pg.title||'').replace(/^File:/,'');
-        if(k in CRED) CRED[k]={a:stripHTML(em.Artist&&em.Artist.value),l:stripHTML(em.LicenseShortName&&em.LicenseShortName.value)};
-      });
-    }).catch(()=>{}).finally(()=>{files.forEach(f=>{if(CRED[f]===null)CRED[f]={a:'',l:''};});if(S.screen==='credits')render();});
 }
 function computeOrder(ch){
   const m={};
@@ -543,6 +604,12 @@ function heartbeat(){
 }
 
 /* ---------- Shared view parts ---------- */
+function photoStatus(){
+  const real=POOL.filter(p=>p[3]), tot=real.length, ready=real.filter(p=>realSrc(p)).length, busy=wikiPending.size>0||prefetching;
+  const msg=ready>=tot?`Tutte le ${tot} foto reali sono pronte.`:`Foto reali pronte: ${ready} su ${tot}${busy?', sto scaricando le altre…':'.'}`;
+  const err=!busy&&wikiStatus.err?` Ultimo problema: ${esc(wikiStatus.err)}.`:'';
+  return `<div class="pstatus"><span class="small">${msg}${err}</span>${!busy&&ready<tot&&wikiStatus.err?'<button class="btn back" data-act="wikiRetry">Riprova</button>':''}</div>`;
+}
 const SAMPLE=['Cane','Pizza','Cacciavite','Microscopio','Treno'].map(l=>'e'+POOL.findIndex(p=>p[1]===l)).filter(id=>id!=='e-1');
 function deckCard(){
   if(S.settings.deck==='reali') ensureWiki(SAMPLE);
@@ -558,6 +625,7 @@ function deckCard(){
     <h2>Mazzo</h2>
     ${seg('deck',(REAL_OK?[['reali','Foto reali']]:[]).concat([['illustrazioni','Illustrate'],['foto','Le nostre foto'],['misto','Misto']]),st.deck,'txt')}
     <p class="small muted deck-note">${note}</p>
+    ${REAL_OK&&st.deck!=='illustrazioni'?photoStatus():''}
     ${st.deck==='reali'?`<div class="deck-preview">${SAMPLE.map(id=>`<span class="mt">${art(id)}</span>`).join('')}</div>`
       :st.deck==='illustrazioni'?`<div class="deck-preview">${SAMPLE.map(id=>`<span class="mt">${art(id)}</span>`).join('')}</div>`
       :prevPh.length?`<div class="deck-preview">${prevPh.map(x=>`<span class="mt">${art('p'+x.id)}</span>`).join('')}</div>`:''}
@@ -603,7 +671,7 @@ function pickHTML(o){
     if(pr){cls+=' paired';style=`--c:${PAIRC[pr[2]]}`;badge=`<span class="badge">${pr[2]+1}</span>`;}
     else if(c.pending===i) cls+=' pending';
     else if(full) cls+=' dim';
-    return `<button class="${cls}" style="${style}" data-act="tile" data-i="${i}" aria-label="${esc(it.l||'Foto')}${pr?', coppia '+(pr[2]+1):''}">${art(id)}${it.l?`<span class="lbl">${esc(it.l)}</span>`:''}${badge}</button>`;
+    return `<button class="${cls}" style="${style}" data-act="tile" data-i="${i}" aria-label="${esc(it.l||'Foto')}${pr?', coppia '+(pr[2]+1):''}">${art(id)}${badge}</button>`;
   }).join('');
   const dots=Array.from({length:K},(_,k)=>{const pr=c.pairs.find(q=>q[2]===k);return `<span class="pdot" style="${pr?'background:'+PAIRC[k]:''}"></span>`;}).join('');
   const msg=c.pending!==null?'Ora tocca la carta da abbinare.':full?'Fatto! Controlla e conferma.':'Tocca due carte per formare una coppia.';
@@ -626,9 +694,9 @@ function revealHTML(o){
   return `<p class="prog">Coppia ${i+1} di ${ord.length}</p>
     <div class="reveal ${n>1?'shared':''}">
       <div class="pairshow">
-        <div class="pc"><div class="ft">${art(r.x)}</div><span class="l">${esc(A.l)}</span></div>
+        <div class="pc"><div class="ft">${art(r.x)}</div></div>
         <span class="plus">+</span>
-        <div class="pc"><div class="ft">${art(r.y)}</div><span class="l">${esc(B.l)}</span></div>
+        <div class="pc"><div class="ft">${art(r.y)}</div></div>
       </div>
       <div class="whos">${r.who.map(k=>chipN(k,nm(k))).join('')}</div>
       ${pts}
@@ -641,7 +709,7 @@ function scoresHTML(players,roundPts,order,round,R){
   return `<div class="title-block"><p>Fine del round ${round} di ${R}</p><h1>Classifica</h1><p class="small" style="margin-top:6px">In verde i punti di questo round, a destra il totale.</p></div>
     ${rows.map(x=>`<div class="srow ${x.rank===1&&x.p.total>0?'first':''}"><span class="rank">${medal(x.rank)}</span>${dotN(x.i,x.p.name)}<span class="sname">${esc(x.p.name)}<span class="brk">${brk(order,x.i)}</span></span><span class="plus-pts">+${x.r}</span><span class="total">${x.p.total}</span></div>`).join('')}
     ${isReal()?'<p class="ct"><button class="btn ghost" data-act="credits">Crediti delle foto</button></p>':''}
-    ${top&&top.who.length>1?`<div class="card highlight" style="margin-top:18px"><span class="muted small">La coppia più condivisa</span><div class="hl-pair"><span class="mt lg">${art(top.x)}</span><span class="plus">+</span><span class="mt lg">${art(top.y)}</span></div>${tn.length===2?`<strong>${esc(tn[0])} e ${esc(tn[1])}</strong>, scelta`:'Scelta'} da ${top.who.length} giocatori</div>`:''}`;
+    ${top&&top.who.length>1?`<div class="card highlight" style="margin-top:18px"><span class="muted small">La coppia più condivisa</span><div class="hl-pair"><span class="mt lg">${art(top.x)}</span><span class="plus">+</span><span class="mt lg">${art(top.y)}</span></div>Scelta da ${top.who.length} giocatori</div>`:''}`;
 }
 function finalHTML(players){
   const rows=ranked(players,[]), best=rows.length?rows[0].p.total:0, win=rows.filter(x=>x.p.total===best);
@@ -677,7 +745,8 @@ home(){
       :`<p class="small note">${IN_CLAUDE?'Il gioco online e le foto reali funzionano nella versione pubblicata su GitHub, non in questa anteprima.':'Questo browser non supporta il gioco online.'}</p>`}
   </section>
   ${rulesCard()}
-  ${REAL_OK?'<p class="foot">Foto reali da Wikipedia e Wikimedia Commons, con licenze libere. Autori e licenze nei «Crediti delle foto» a fine round.</p>':''}`;
+  ${REAL_OK?'<p class="foot">Foto reali da Wikipedia e Wikimedia Commons, con licenze libere. Autori e licenze nei «Crediti delle foto» a fine round.</p>':''}
+  <p class="foot">Versione 7</p>`;
 },
 setup(){
   const p=S.players;
@@ -772,9 +841,9 @@ credits(){
   const rows=board.filter(id=>id[0]==='e').map(id=>{
     const it=item(id), w=it.w&&WIKI[it.w];
     if(!w||!w.s) return '';
-    const f=(w.f||'').replace(/_/g,' '), c=f?CRED[f]:{a:'',l:''};
-    const href=f?'https://en.wikipedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')):'https://en.wikipedia.org/wiki/'+encodeURIComponent((w.p||it.w).replace(/ /g,'_'));
-    const meta=c?[c.a&&('di '+c.a),c.l].filter(Boolean).join(', ')||'Wikimedia Commons':'Carico autore e licenza…';
+    const f=w.f||'';
+    const href=f?'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')):'https://en.wikipedia.org/wiki/'+encodeURIComponent((w.p||it.w).replace(/ /g,'_'));
+    const meta=[w.a&&('di '+w.a),w.l].filter(Boolean).join(', ')||'Wikimedia Commons';
     return `<a class="credit" href="${esc(href)}" target="_blank" rel="noopener"><span class="mt">${art(id)}</span><span class="cr"><strong>${esc(it.l)}</strong><span class="small muted">${esc(meta)}</span></span><span class="muted" aria-hidden="true">›</span></a>`;
   }).join('');
   return `${backBar('Crediti delle foto','creditsBack')}
@@ -1185,6 +1254,7 @@ const A={
     const k=el.dataset.k;
     S.settings[k]=k==='deck'?el.dataset.v:+el.dataset.v;
     const mp=Math.floor(S.settings.images/2); if(S.settings.pairs>mp) S.settings.pairs=mp;
+    if(k==='deck'&&S.settings.deck!=='illustrazioni') setTimeout(()=>{prefetchAll().catch(()=>{});},50);
     if(NET.mode==='host'&&G&&G.phase==='lobby'){G.settings=Object.assign({},S.settings);broadcast();}
     else render();
   },
@@ -1192,7 +1262,8 @@ const A={
   resume(){S=saved;saved=null;if(S.screen==='pick'){S.screen='handoff';S.cur={pairs:[],pending:null};}if(isReal())ensureWiki(S.board);render();},
   photos(){UI.photosBack=S.screen;S.screen='photos';render();},
   photosBack(){S.screen=UI.photosBack||'home';render();},
-  credits(){UI.creditsBack=S.screen;S.screen='credits';loadCredits((NET.mode&&P)?P.board:S.board);render();},
+  credits(){UI.creditsBack=S.screen;S.screen='credits';render();},
+  wikiRetry(){Object.keys(WIKI).forEach(t=>{if(!WIKI[t].s&&!WIKI[t].f)delete WIKI[t];});Object.keys(wikiFail).forEach(t=>delete wikiFail[t]);DEAD.clear();saveWiki();prefetchAll().catch(()=>{});render();},
   creditsBack(){S.screen=UI.creditsBack||'home';render();},
   delPhoto(el){const id=el.dataset.id;setPhotos(PHOTOS.filter(p=>p.id!==id));idbDel(id).catch(()=>{});render();},
   clearPhotos(){if(!confirm('Eliminare tutte le foto da questo dispositivo?'))return;setPhotos([]);idbClear().catch(()=>{});render();},
@@ -1341,8 +1412,13 @@ if(hm&&ONLINE){UI.joinCode=hm[1].toUpperCase();S.screen='join';loadLibs().catch(
 let loaded=false;
 function firstRender(){if(!loaded){loaded=true;render();}}
 idbAll().then(a=>setPhotos(a||[])).catch(()=>{}).finally(()=>{if(loaded)render();else firstRender();});
+setTimeout(()=>{prefetchAll().catch(()=>{});},1500);
 setTimeout(firstRender,1500);
-if(!IN_CLAUDE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+if(!IN_CLAUDE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){
+  const hadSW=!!navigator.serviceWorker.controller; let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded&&!NET.mode&&!GAME.includes(S.screen)){reloaded=true;location.reload();}});
+  window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{});});
+}
 </script>
 </body>
 </html>
