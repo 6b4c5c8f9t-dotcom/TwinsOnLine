@@ -151,6 +151,9 @@ input[type=text]{flex:1;min-width:0;font:16px var(--fb);padding:12px 14px;border
 .tile:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--edge)}
 .tile .art .emo{font-size:clamp(40px,12vw,62px);transform:translateY(-8px)}
 .tile .lbl,.pc .l{display:none!important}
+.rstat{font-weight:700;font-size:14px;margin:12px 0 4px}
+.rstat.ok{color:var(--good)}
+.rstat.off{color:#e63946}
 .pstatus{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--surface-2);border-radius:12px;padding:8px 10px;margin:-2px 0 12px}
 .grid[data-cols="4"] .tile .art .emo{font-size:clamp(30px,9vw,46px);transform:translateY(-6px)}
 .grid[data-cols="4"] .tile .lbl{font-size:10px;left:4px;right:4px;bottom:4px}
@@ -305,9 +308,36 @@ const GAME=['handoff','pick','revealIntro','reveal','scores'];
 const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
 const QRJS='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
 const PEER_PREFIX='stessa-idea-', CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const PEER_OPTS={debug:0,config:{iceServers:[
+  {urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},
+  {urls:'stun:stun.cloudflare.com:3478'},
+  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}
+],sdpSemantics:'unified-plan'}};
 const IN_CLAUDE=!!window.claude||/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname);
 const ONLINE=!IN_CLAUDE&&('RTCPeerConnection' in window);
 const REAL_OK=!IN_CLAUDE&&('fetch' in window);
+const APP_VERSION='9';
+/* Invitati: chi apre un link d'invito vede solo la schermata per entrare in quella partita.
+   Il telefono resta in modalità invitato per 12 ore e non può creare partite.
+   L'organizzatore usa l'indirizzo con ?host alla fine (oppure ha già creato una stanza su questo telefono). */
+const ORG_KEY='stessa-idea-organizer', GKEY='stessa-idea-guest-v1';
+const QP=new URLSearchParams(location.search);
+let ORGANIZER=false;
+try{
+  if(QP.has('host')){localStorage.setItem(ORG_KEY,'1');localStorage.removeItem(GKEY);}
+  ORGANIZER=localStorage.getItem(ORG_KEY)==='1'||!!localStorage.getItem(HKEY);
+}catch(e){ORGANIZER=QP.has('host');}
+const INVITE=(()=>{const r=String(QP.get('r')||'').toUpperCase(), h=((location.hash||'').match(/^#([A-Za-z]{4})$/)||[])[1]||'';const c=r||h.toUpperCase();return /^[A-Z]{4}$/.test(c)?c:'';})();
+let GUEST_CODE='';
+if(ONLINE&&!ORGANIZER){
+  try{
+    if(INVITE) localStorage.setItem(GKEY,JSON.stringify({code:INVITE,t:Date.now()}));
+    const g=JSON.parse(localStorage.getItem(GKEY)||'null');
+    if(g&&/^[A-Z]{4}$/.test(g.code)&&Date.now()-g.t<12*3600e3) GUEST_CODE=g.code;
+  }catch(e){GUEST_CODE=INVITE;}
+}
+const GUEST_MODE=!!GUEST_CODE;
+const GUEST_SCREENS=['join','online','credits','guestEnd'];
 const WKEY='stessa-idea-wiki-v2';
 const WIKI_API='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*';
 const DECKNAME={reali:'Foto reali',illustrazioni:'Carte illustrate',foto:'Foto dell’host',misto:'Foto dell’host e foto reali'};
@@ -388,7 +418,7 @@ function fmtLong(sec){return sec<60?`${sec} secondi`:sec===60?'1 minuto':sec===9
 function backBar(title,act,to){return `<header class="bar"><button class="btn back" data-act="${act||'nav'}" data-to="${to||'home'}">‹ Indietro</button><span class="bar-title">${title}</span><span class="bar-spacer"></span></header>`;}
 function waitBar(txt){return `<div class="actionbar"><div class="ab"><div class="waitnote">⏳ ${txt}</div></div></div>`;}
 function newCode(){let c='';for(let i=0;i<4;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];return c;}
-function joinURL(code){return location.origin+location.pathname+'#'+code;}
+function joinURL(code){return location.origin+location.pathname+'?r='+code+'#'+code;}
 
 /* ---------- Cards ---------- */
 function item(id){
@@ -581,6 +611,7 @@ function heartbeat(){
   if(now-lastBeat<4000) return;
   lastBeat=now;
   if(NET.mode==='host'&&G){
+    if(NET.hostOpened&&NET.peer&&(NET.peer.disconnected||NET.peer.destroyed)&&!NET.hostRetryT) hostWake();
     Object.values(NET.conns).forEach(c=>{if(c.open){try{c.send({t:'ping'});}catch(e){}}});
     let changed=false;
     G.players.forEach(p=>{
@@ -746,7 +777,7 @@ home(){
   </section>
   ${rulesCard()}
   ${REAL_OK?'<p class="foot">Foto reali da Wikipedia e Wikimedia Commons, con licenze libere. Autori e licenze nei «Crediti delle foto» a fine round.</p>':''}
-  <p class="foot">Versione 7</p>`;
+  <p class="foot">Versione 9</p>`;
 },
 setup(){
   const p=S.players;
@@ -789,6 +820,24 @@ hostSetup(){
   <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="createRoom">Crea la stanza</button></div></div>`;
 },
 join(){
+  if(GUEST_MODE){
+    const code=GUEST_CODE;
+    return `<header class="hero" style="padding-bottom:8px">
+      <div class="logo" aria-hidden="true"><span class="t">${emoArt('🐶',0)}</span><span class="eq">=</span><span class="t">${emoArt('🦴',7)}</span></div>
+      <h1>Stessa Idea</h1>
+      <p class="lead">Sei stato invitato a una partita.</p>
+    </header>
+    <section class="card ct">
+      <p class="muted small">Codice della partita</p>
+      <div class="code">${code.split('').map(c=>`<span>${c}</span>`).join('')}</div>
+      <input id="joinCode" type="hidden" value="${code}">
+      <label class="field" for="joinName" style="text-align:left">Il tuo nome</label>
+      <input id="joinName" type="text" maxlength="16" value="${esc(UI.joinName||UI.myName)}" placeholder="Come ti chiami?" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+      ${NET.error?`<p class="err">${esc(NET.error)}</p>`:''}
+    </section>
+    <p class="foot">Versione ${APP_VERSION}</p>
+    <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="joinRoom">Entra nella partita</button></div></div>`;
+  }
   return `${backBar('Entra in partita')}
   <section class="card">
     <label class="field" for="joinCode">Codice della partita</label>
@@ -798,6 +847,15 @@ join(){
     ${NET.error?`<p class="err">${esc(NET.error)}</p>`:''}
   </section>
   <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="joinRoom">Entra nella partita</button></div></div>`;
+},
+guestEnd(){
+  return `<div class="center">
+    <div class="bigemo">👋</div>
+    <h1>La partita è finita</h1>
+    <p class="lead">L’host ha chiuso la stanza. Per giocare ancora apri il nuovo link che ti manderà.</p>
+    <button class="btn primary big" style="width:100%;max-width:360px" data-act="guestRetry">Riprova a entrare</button>
+    <p class="foot">Versione ${APP_VERSION}</p>
+  </div>`;
 },
 handoff(){
   const pi=curP(), p=S.players[pi], n=S.players.length, t=S.settings.timer;
@@ -856,6 +914,7 @@ online(){
     return `<div class="center">
       ${off?'<div class="bigemo">📡</div>':'<div class="spinner" aria-hidden="true"></div>'}
       <h1 style="font-size:26px">${off?'Connessione non riuscita':host?'Creo la stanza…':'Mi collego alla partita '+esc(NET.code)+'…'}</h1>
+      ${!host&&NET.status==='waitHost'?'<p class="muted" style="max-width:32ch">Non trovo ancora la stanza. Controlla che il codice sia giusto e chiedi a chi l’ha creata di tornare sul gioco e lasciarlo aperto sullo schermo: entrerai da solo appena è raggiungibile.</p>':''}
       ${off?`<p class="muted">Controlla di essere connesso a internet.</p><button class="btn primary" data-act="retryHost">Riprova</button>`:''}
       <button class="btn ghost" data-act="leaveOnline">Annulla</button>
     </div>`;
@@ -877,7 +936,9 @@ lobby(){
     <div class="code">${P.code.split('').map(c=>`<span>${c}</span>`).join('')}</div>
     ${host?`${qr?`<img class="qr" src="${qr}" alt="Codice QR per entrare nella partita">`:''}
       <p class="small muted">Gli altri inquadrano il QR, oppure aprono il gioco, toccano «Entra con codice» e scrivono queste lettere.</p>
-      <button class="btn sun wide" style="margin-top:12px" data-act="share">Invia il link</button>`
+      <button class="btn sun wide" style="margin-top:12px" data-act="share">Invia il link</button>
+      <p class="rstat ${NET.status==='ok'?'ok':'off'}">${NET.status==='ok'?'● Stanza aperta: gli altri possono entrare':'Riapro la stanza, un attimo…'}</p>
+      <p class="small muted">Dopo aver inviato il link torna subito qui e lascia il gioco aperto sullo schermo: se resta in sottofondo il telefono lo mette in pausa e gli altri non riescono a entrare.</p>`
       :`<p class="small muted">Sei dentro! Aspetta che l’host avvii la partita.</p>`}
   </section>
   <section class="card">
@@ -924,11 +985,12 @@ scores(){
 final(){
   return finalHTML(P.players)+(NET.mode==='host'
     ?`<div class="actionbar"><div class="ab"><button class="btn" data-act="closeRoom">Chiudi la stanza</button><button class="btn primary big" data-act="oStart">Rivincita</button></div></div>`
-    :`<div class="actionbar"><div class="ab"><button class="btn big" data-act="leaveOnline">Esci</button></div></div>`);
+    :GUEST_MODE?waitBar('Resta qui: l’host può avviare la rivincita'):`<div class="actionbar"><div class="ab"><button class="btn big" data-act="leaveOnline">Esci</button></div></div>`);
 }
 };
 
 function render(){
+  if(GUEST_MODE&&!GUEST_SCREENS.includes(S.screen)){S.screen='join';UI.joinCode=GUEST_CODE;}
   const f=V[S.screen]||V.home;
   $app.innerHTML=f();
   if(S.screen!==lastScreen){window.scrollTo(0,0);lastScreen=S.screen;}
@@ -994,7 +1056,7 @@ async function handleFiles(files){
 }
 
 /* ---------- Online: shared ---------- */
-function freshNet(){return{mode:null,peer:null,conns:{},conn:null,code:'',name:'',pid:MYPID,status:'',attempts:0,tries:0,connecting:false,leaving:false,error:'',retryT:null,seen:{},lastHeard:0};}
+function freshNet(){return{mode:null,peer:null,conns:{},conn:null,code:'',name:'',pid:MYPID,status:'',attempts:0,tries:0,connecting:false,leaving:false,error:'',retryT:null,seen:{},lastHeard:0,hostOpened:false,hostRetryT:null,waitSince:0};}
 let NET=freshNet(), G=null, P=null;
 let OC={round:0,pairs:[],pending:null,submitted:false,sent:null};
 let libsP=null, wl=null, QR={code:null,url:null};
@@ -1018,7 +1080,7 @@ function qrFor(code){
 }
 async function keepAwake(){try{if(NET.mode&&'wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}}
 function cleanupNet(){
-  const n=NET; n.leaving=true; clearTimeout(n.retryT);
+  const n=NET; n.leaving=true; clearTimeout(n.retryT); clearTimeout(n.hostRetryT);
   try{n.conn&&n.conn.close();}catch(e){}
   Object.values(n.conns).forEach(c=>{try{c.close();}catch(e){}});
   try{n.peer&&n.peer.destroy();}catch(e){}
@@ -1077,29 +1139,42 @@ function uniqName(name,pid){
   return n;
 }
 function openHost(resume){
-  const p=new Peer(PEER_PREFIX+G.code.toLowerCase(),{debug:0});
+  clearTimeout(NET.hostRetryT);
+  const p=new Peer(PEER_PREFIX+G.code.toLowerCase(),PEER_OPTS);
   NET.peer=p;
-  p.on('open',()=>{if(NET.peer!==p)return;NET.status='ok';NET.tries=0;broadcast();});
+  p.on('open',()=>{if(NET.peer!==p)return;NET.status='ok';NET.tries=0;NET.hostOpened=true;broadcast();});
   p.on('connection',c=>{
     c.on('data',m=>{try{hostMsg(c,m);}catch(e){}});
     c.on('close',()=>hostClose(c));
     c.on('error',()=>{});
   });
-  p.on('disconnected',()=>{if(NET.peer===p&&!p.destroyed)setTimeout(()=>{try{if(NET.peer===p&&!p.destroyed)p.reconnect();}catch(e){}},1500);});
+  p.on('disconnected',()=>{
+    if(NET.peer!==p||p.destroyed) return;
+    NET.status='offline'; if(S.screen==='online') render();
+    setTimeout(()=>{try{if(NET.peer===p&&!p.destroyed&&p.disconnected)p.reconnect();}catch(e){}},1500);
+  });
   p.on('error',e=>{
     if(NET.peer!==p) return;
     if(e.type==='unavailable-id'){
       try{p.destroy();}catch(_){}
-      if(resume){
-        if(++NET.tries>12){NET.status='offline';render();return;}
-        setTimeout(()=>{if(NET.mode==='host'&&G)openHost(true);},3000);
+      if(resume||NET.hostOpened){
+        // Il codice della stanza non cambia mai dopo che è stata aperta: riprovo finché il server lo libera.
+        NET.status='offline'; NET.tries++; if(S.screen==='online') render();
+        NET.hostRetryT=setTimeout(()=>{NET.hostRetryT=null;if(NET.mode==='host'&&G)openHost(true);},Math.min(2000+NET.tries*1000,6000));
       } else {G.code=newCode();openHost(false);}
     } else if(e.type==='browser-incompatible'){
       toast('Questo browser non supporta il gioco online'); NET.status='offline'; render();
     } else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){
       NET.status='offline'; if(S.screen==='online') render();
+      if(NET.hostOpened||resume){try{p.destroy();}catch(_){} NET.hostRetryT=setTimeout(()=>{NET.hostRetryT=null;if(NET.mode==='host'&&G&&NET.peer===p)openHost(true);},4000);}
     }
   });
+}
+function hostWake(){
+  if(NET.mode!=='host'||!G) return;
+  const p=NET.peer;
+  if(!p||p.destroyed){openHost(true);return;}
+  if(p.disconnected){try{p.reconnect();}catch(e){openHost(true);}}
 }
 function hostMsg(c,m){
   if(!G||!m||typeof m!=='object') return;
@@ -1193,7 +1268,7 @@ function clientMsg(m){
     const src=String(m.src||'');
     if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)){MEDIA.set(String(m.id),src);scheduleRender();}
   }
-  else if(m.t==='closed'){try{localStorage.removeItem(CKEY);}catch(e){}cleanupNet();S.screen='home';render();toast('L’host ha chiuso la partita');}
+  else if(m.t==='closed'){try{localStorage.removeItem(CKEY);}catch(e){}cleanupNet();S.screen=GUEST_MODE?'guestEnd':'home';render();toast('L’host ha chiuso la partita');}
   else if(m.t==='error') joinFail(String(m.msg||'Errore di connessione'));
 }
 function joinFail(msg){
@@ -1204,7 +1279,7 @@ function joinFail(msg){
 function clientDrop(){
   if(NET.mode!=='client'||NET.leaving) return;
   NET.attempts++;
-  if(!P&&NET.attempts>=4){joinFail('Non riesco a collegarmi alla partita. Controllate la connessione a internet e riprovate.');return;}
+  if(!P&&NET.attempts>=5){joinFail('Non riesco a collegarmi alla partita. Provate tutti con la rete dati del telefono (alcune reti Wi-Fi bloccano il collegamento) e riprovate.');return;}
   NET.status='reconnecting'; if(S.screen==='online') render();
   clearTimeout(NET.retryT);
   NET.retryT=setTimeout(connectClient,Math.min(1500*NET.attempts,6000));
@@ -1216,7 +1291,7 @@ function connectClient(){
     if(NET.mode!=='client') return;
     const c=NET.peer.connect(PEER_PREFIX+NET.code.toLowerCase(),{reliable:true,serialization:'json'});
     NET.conn=c; let opened=false;
-    const to=setTimeout(()=>{if(!opened&&NET.conn===c){NET.conn=null;try{c.close();}catch(e){}NET.connecting=false;clientDrop();}},12000);
+    const to=setTimeout(()=>{if(!opened&&NET.conn===c){NET.conn=null;try{c.close();}catch(e){}NET.connecting=false;clientDrop();}},20000);
     c.on('open',()=>{opened=true;clearTimeout(to);if(NET.conn!==c)return;NET.connecting=false;NET.attempts=0;NET.status='ok';NET.lastHeard=Date.now();try{c.send({t:'join',pid:NET.pid,name:NET.name});}catch(e){}if(S.screen==='online')render();});
     c.on('data',m=>{if(NET.conn===c){try{clientMsg(m);}catch(e){}}});
     c.on('close',()=>{clearTimeout(to);if(NET.conn===c){NET.conn=null;NET.connecting=false;clientDrop();}});
@@ -1225,13 +1300,19 @@ function connectClient(){
   const p=NET.peer;
   if(p&&!p.destroyed&&p.open&&!p.disconnected){go();return;}
   try{p&&p.destroy();}catch(e){}
-  const np=new Peer({debug:0}); NET.peer=np;
+  const np=new Peer(PEER_OPTS); NET.peer=np;
   np.on('open',()=>{if(NET.peer===np)go();});
   np.on('error',e=>{
     if(NET.peer!==np) return;
     NET.connecting=false; NET.conn=null;
     if(e.type==='peer-unavailable'){
-      if(!P){joinFail(`Nessuna partita con il codice ${NET.code}. Controlla le lettere e riprova.`);return;}
+      if(!P){
+        // L'host può essere momentaneamente in pausa (per esempio mentre invia il link): aspetto fino a 60 secondi.
+        if(!NET.waitSince) NET.waitSince=Date.now();
+        if(Date.now()-NET.waitSince>60000){joinFail(`La partita ${NET.code} non risponde. Controlla il codice e chiedi a chi l’ha creata di tenere il gioco aperto sullo schermo, poi riprova.`);return;}
+        NET.status='waitHost'; if(S.screen==='online') render();
+        clearTimeout(NET.retryT); NET.retryT=setTimeout(connectClient,3000); return;
+      }
       clientDrop();
     } else if(e.type==='browser-incompatible') joinFail('Questo browser non supporta il gioco online.');
     else clientDrop();
@@ -1239,8 +1320,10 @@ function connectClient(){
 }
 
 /* ---------- Actions ---------- */
+const GUEST_BLOCK=['start','resume','photos','ready','confirm','reveal','next','all','nextRound','final','rematch','newgame','quit','goHost','createRoom','resumeRoom','discardRoom','retryHost','share','kick','oStart','forceReveal','oReveal','oNext','oAll','oNextRound','closeRoom','rejoin','add','rm'];
 const A={
-  nav(el){S.screen=el.dataset.to||'home';NET.error='';render();},
+  nav(el){if(GUEST_MODE){S.screen='join';render();return;}S.screen=el.dataset.to||'home';NET.error='';render();},
+  guestRetry(){NET.error='';UI.joinCode=GUEST_CODE;S.screen='join';render();A.joinRoom();},
   add(){
     const inp=document.getElementById('newName'); if(!inp) return;
     const n=inp.value.trim();
@@ -1304,8 +1387,9 @@ const A={
   createRoom(){
     const inp=document.getElementById('myName'), name=inp?inp.value.trim().slice(0,16):'';
     if(!name){toast('Scrivi il tuo nome');if(inp)inp.focus();return;}
-    if(!window.Peer){toast('Per giocare online serve una connessione a internet');return;}
+    if(!window.Peer){toast('Un attimo…');loadLibs().then(()=>A.createRoom()).catch(()=>toast('Per giocare online serve una connessione a internet'));return;}
     UI.myName=name;
+    try{localStorage.setItem(ORG_KEY,'1');}catch(e){}
     cleanupNet(); NET.mode='host'; NET.name=name;
     G={code:newCode(),settings:Object.assign({},S.settings),phase:'lobby',players:[{pid:MYPID,name,total:0,online:true,host:true}],round:0,board:[],used:[],subs:{},revealOrder:[],revealIdx:-1,roundPts:[],applied:false,deadline:null};
     hostSaved=null; clientSaved=null; try{localStorage.removeItem(CKEY);}catch(e){}
@@ -1325,11 +1409,11 @@ const A={
   retryHost(){if(NET.mode==='host'&&G){NET.status='';NET.tries=0;render();openHost(true);}},
   joinRoom(){
     const ci=document.getElementById('joinCode'), ni=document.getElementById('joinName');
-    const code=(ci?ci.value:'').toUpperCase().replace(/[^A-Z]/g,''), name=(ni?ni.value:'').trim().slice(0,16);
+    const code=GUEST_MODE?GUEST_CODE:(ci?ci.value:'').toUpperCase().replace(/[^A-Z]/g,''), name=(ni?ni.value:'').trim().slice(0,16);
     UI.joinCode=code; UI.joinName=name;
     if(code.length!==4){NET.error='Il codice è fatto di 4 lettere.';render();return;}
     if(!name){NET.error='Scrivi il tuo nome.';render();return;}
-    if(!window.Peer){toast('Per giocare online serve una connessione a internet');return;}
+    if(!window.Peer){toast('Un attimo…');loadLibs().then(()=>A.joinRoom()).catch(()=>toast('Per giocare online serve una connessione a internet'));return;}
     UI.myName=name;
     cleanupNet(); NET.mode='client'; NET.code=code; NET.name=name;
     clientSaved=null;
@@ -1343,7 +1427,7 @@ const A={
   share(){
     if(!P) return;
     const url=joinURL(P.code), text=`Entra nella mia partita di Stessa Idea, codice ${P.code}`;
-    if(navigator.share) navigator.share({title:'Stessa Idea',text,url}).catch(()=>{});
+    if(navigator.share) navigator.share({title:'Stessa Idea',text,url}).catch(()=>{}).finally(()=>{hostWake();keepAwake();});
     else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('Link copiato'),()=>toast(url));
     else toast(url);
   },
@@ -1377,13 +1461,14 @@ const A={
     if(P&&P.phase!=='lobby'&&P.phase!=='final'&&!confirm('Vuoi uscire dalla partita?')) return;
     try{NET.conn&&NET.conn.open&&NET.conn.send({t:'leave'});}catch(e){}
     try{localStorage.removeItem(CKEY);}catch(e){}
-    setTimeout(()=>{cleanupNet();S.screen='home';render();},150);
+    setTimeout(()=>{cleanupNet();S.screen=GUEST_MODE?'join':'home';render();},150);
   }
 };
 
 document.addEventListener('click',e=>{
   const el=e.target.closest('[data-act]');
   if(!el||el.disabled) return;
+  if(GUEST_MODE&&GUEST_BLOCK.includes(el.dataset.act)) return;
   const f=A[el.dataset.act]; if(f) f(el);
 });
 document.addEventListener('keydown',e=>{
@@ -1402,13 +1487,15 @@ document.addEventListener('change',e=>{
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState!=='visible') return;
   if(NET.mode==='client'&&!NET.connecting&&(!NET.conn||!NET.conn.open)){clearTimeout(NET.retryT);connectClient();}
-  if(NET.mode==='host'&&NET.peer&&NET.peer.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();}catch(e){}}
+  hostWake();
   keepAwake();
 });
 
 /* ---------- Start ---------- */
-const hm=(location.hash||'').match(/^#([A-Za-z]{4})$/);
-if(hm&&ONLINE){UI.joinCode=hm[1].toUpperCase();S.screen='join';loadLibs().catch(()=>{});}
+if(GUEST_MODE){
+  UI.joinCode=GUEST_CODE; S.screen='join'; loadLibs().catch(()=>{});
+  if(clientSaved&&clientSaved.code===GUEST_CODE) UI.joinName=clientSaved.name;
+} else if(INVITE&&ONLINE){UI.joinCode=INVITE;S.screen='join';loadLibs().catch(()=>{});}
 let loaded=false;
 function firstRender(){if(!loaded){loaded=true;render();}}
 idbAll().then(a=>setPhotos(a||[])).catch(()=>{}).finally(()=>{if(loaded)render();else firstRender();});
@@ -1422,5 +1509,3 @@ if(!IN_CLAUDE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')==
 </script>
 </body>
 </html>
-
-
