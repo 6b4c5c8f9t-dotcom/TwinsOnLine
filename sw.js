@@ -1,6 +1,7 @@
 // Stessa Idea: cache per giocare anche offline.
-// Quando modifichi index.html, aumenta il numero di versione qui sotto.
-const CACHE = 'stessa-idea-v3';
+// I file del gioco arrivano sempre dalla rete quando c'è connessione; il numero qui sotto
+// serve a svuotare la cache vecchia quando cambi questo file.
+const CACHE = 'stessa-idea-v7';
 const ASSETS = [
   './',
   './index.html',
@@ -30,7 +31,19 @@ const CDN = /(^|\.)(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.ne
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
-  if (url.origin !== self.location.origin && !CDN.test(url.hostname)) return;
+  const own = url.origin === self.location.origin;
+  if (!own && !CDN.test(url.hostname)) return;
+  // File del gioco: prima la rete, così ogni aggiornamento arriva subito; la cache serve solo offline.
+  if (own) {
+    e.respondWith(
+      fetch(e.request).then(res => {
+        if (res && res.ok) caches.open(CACHE).then(c => c.put(e.request, res.clone()));
+        return res;
+      }).catch(() => caches.match(e.request).then(hit => hit || caches.match('./index.html')))
+    );
+    return;
+  }
+  // Font, librerie e foto: prima la cache (non cambiano), poi la rete.
   e.respondWith(
     caches.open(CACHE).then(cache =>
       cache.match(e.request).then(hit => {
