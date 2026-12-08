@@ -14,6 +14,7 @@
 <meta name="theme-color" content="#e9efff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#10133a" media="(prefers-color-scheme: dark)">
 <title>Stessa Idea</title>
+<meta name="claude:search" content="Stessa Idea è un party game a carte in italiano: i giocatori abbinano in segreto coppie di immagini e prendono punti quando altri fanno la stessa coppia. Si gioca passandosi un telefono, con timer opzionale per ogni turno; la versione ospitata permette anche di giocare ognuno dal proprio telefono con un codice stanza. Carte con foto reali da Wikipedia nella versione ospitata, oppure carte illustrate colorate in stile adesivo, o le proprie foto; categorie come animali, cibo, oggetti, minuteria e scienza. Gioco di associazione di idee per famiglie e amici.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -208,46 +209,139 @@ input[type=text]{flex:1;min-width:0;font:16px var(--fb);padding:12px 14px;border
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* Home */
+.mode-ico{font-size:30px;line-height:1}
+.mode h2{margin:8px 0 4px}
+.mode .btn{margin-top:12px}
+.ab2{display:flex;gap:10px;margin-top:12px}
+.ab2 .btn{flex:1;margin-top:0}
+.note{background:var(--surface-2);border-radius:12px;padding:10px 12px;margin-top:12px}
+.col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.resume .btn.ghost{color:var(--sun-ink);padding:4px}
+.card input[type=text]{width:100%}
+.field{display:block;font-weight:600;font-size:15px;margin:0 0 8px}
+.codein{text-transform:uppercase;letter-spacing:.35em;font:700 28px var(--fd)!important;text-align:center}
+.err{color:#e63946;font-weight:600;margin-top:12px}
+.steps{padding-left:22px;margin:4px 0 10px}
+.steps li{margin:6px 0}
+
+/* Timer */
+.timer{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:6px;font:700 17px var(--fd);background:var(--surface);border:2px solid var(--edge);border-radius:999px;padding:4px 12px 6px 9px;margin-bottom:6px}
+.timer .tbar{position:absolute;left:0;right:0;bottom:0;height:3px}
+.timer .tbar i{display:block;height:100%;background:var(--accent);transition:width .25s linear}
+#tmrTxt{font-variant-numeric:tabular-nums;min-width:2.4ch;text-align:center}
+.timer.low{background:#e63946;color:#fff;animation:beat 1s infinite}
+.timer.low .tbar i{background:#fff}
+.timer.big{font-size:30px;padding:8px 20px 10px 16px}
+@keyframes beat{50%{transform:scale(1.07)}}
+
+/* Lobby */
+.code{display:flex;justify-content:center;gap:8px;margin:8px 0 14px}
+.code span{width:54px;height:64px;display:grid;place-items:center;font:700 36px var(--fd);background:var(--sun);color:var(--sun-ink);border:2.5px solid var(--edge);border-radius:14px;box-shadow:3px 3px 0 var(--edge)}
+.qr{width:200px;height:200px;border-radius:14px;border:2.5px solid var(--edge);background:#fff;padding:8px;margin:4px auto 10px;display:block}
+.plist{display:flex;flex-direction:column;gap:8px}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface-2);border-radius:12px;text-align:left}
+.prow.dim{opacity:.5}
+.pn{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;vertical-align:2px}
+.on{color:var(--good);font-size:13px;font-weight:600}
+.off{color:var(--muted);font-size:13px}
+.prow .x{border:0;background:transparent;font-size:22px;line-height:1;color:var(--muted);cursor:pointer;padding:0 4px}
+.st{font-size:18px}
+.summary{display:flex;flex-wrap:wrap;gap:8px}
+.summary span{background:var(--surface-2);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.wait .plist{width:100%;max-width:380px}
+.banner{position:sticky;top:env(safe-area-inset-top,0px);z-index:7;background:#e63946;color:#fff;font-weight:600;text-align:center;padding:8px 12px;border-radius:12px;margin:0 0 10px}
+.waitnote{flex:1;text-align:center;font:600 16px var(--fd);color:var(--muted);padding:15px;border:2.5px dashed var(--muted);border-radius:16px;background:var(--bg)}
+.spinner{width:46px;height:46px;border-radius:50%;border:5px solid var(--surface-2);border-top-color:var(--accent);animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Real photos */
+.art img.real{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;-webkit-user-drag:none;user-select:none;background:transparent}
+.credit{display:flex;align-items:center;gap:12px;padding:8px 12px 8px 8px;background:var(--surface);border:2px solid var(--edge);border-radius:14px;margin-bottom:8px;color:var(--ink);text-decoration:none}
+.credit .mt{width:52px;height:52px}
+.cr{flex:1;display:flex;flex-direction:column;min-width:0}
+.cr .small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.foot{text-align:center;font-size:12px;color:var(--muted);margin:4px 8px 20px}
+.art img.real.ok{background:#fff}
+.bar .btn.back{white-space:nowrap;flex:none}
+.bar-title{flex:1;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bar-spacer{flex:none;width:72px}
 </style>
 </head>
 <body>
 <main id="app"></main>
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
+// Each card: "emoji Etichetta=Titolo voce Wikipedia inglese". A leading "!" marks a card that only exists as a real photo.
 const GROUPS=[
- ['Animali','#fff0dc','#d98a5a','🐶 Cane|🐱 Gatto|🐭 Topo|🦁 Leone|🐸 Rana|🐧 Pinguino|🐝 Ape|🐌 Lumaca|🦋 Farfalla|🐙 Polpo|🦈 Squalo|🐢 Tartaruga|🦒 Giraffa|🐘 Elefante|🦉 Gufo|🐍 Serpente|🦕 Dinosauro|🐴 Cavallo|🐷 Maiale|🐄 Mucca|🦊 Volpe|🐻 Orso|🦜 Pappagallo|🐳 Balena|🦩 Fenicottero|🦔 Riccio|🕷️ Ragno|🐒 Scimmia'],
- ['Cibo','#ffe4e1','#e8676b','🍎 Mela|🍌 Banana|🍋 Limone|🍉 Anguria|🍓 Fragola|🥕 Carota|🌶️ Peperoncino|🍕 Pizza|🍝 Spaghetti|🍦 Gelato|🎂 Torta|🍪 Biscotto|🧀 Formaggio|🥚 Uovo|🍞 Pane|☕ Caffè|🍷 Vino|🍯 Miele|🍿 Popcorn|🍔 Hamburger|🍣 Sushi|🥐 Cornetto|🍫 Cioccolato|🧄 Aglio|🍇 Uva|🥑 Avocado|🍺 Birra|🍭 Lecca-lecca'],
- ['Cielo','#dcefff','#5e9ee8','☀️ Sole|🌙 Luna|⭐ Stella|☁️ Nuvola|🌧️ Pioggia|⛄ Pupazzo di neve|🌈 Arcobaleno|⚡ Fulmine|🌪️ Tornado|❄️ Neve|🪐 Pianeta|🌍 Terra|☄️ Cometa|🌫️ Nebbia'],
- ['Natura','#e6f7d6','#5f9e48','🔥 Fuoco|💧 Goccia|🌋 Vulcano|🏔️ Montagna|🌊 Onda|🌵 Cactus|🌲 Abete|🍄 Fungo|🌹 Rosa|🌻 Girasole|🍂 Foglie|🏝️ Isola|🌴 Palma|🪨 Sasso|🌷 Tulipano|🍀 Quadrifoglio|🌾 Grano|🐚 Conchiglia'],
- ['Mezzi','#ebe6ff','#8170e6','🚗 Auto|🚲 Bici|✈️ Aereo|🚀 Razzo|🚂 Treno|⛵ Barca a vela|🚁 Elicottero|🛴 Monopattino|🚒 Pompieri|🛸 UFO|🚑 Ambulanza|🚜 Trattore|🏍️ Moto|🛳️ Nave|🚌 Autobus|🛶 Canoa'],
- ['Luoghi','#ffe3ea','#e9738f','🏠 Casa|🏰 Castello|⛪ Chiesa|🏥 Ospedale|🏫 Scuola|🎡 Luna park|⛺ Tenda|🗼 Torre|🏟️ Stadio|🏖️ Spiaggia|🏜️ Deserto|🌆 Città|🏛️ Museo|🎪 Circo|🏦 Banca|🗽 Statua della Libertà|🌉 Ponte|🏭 Fabbrica'],
- ['Svago','#fff6b8','#eab42a','⚽ Pallone|🎸 Chitarra|🎹 Pianoforte|🥁 Tamburo|🎨 Pittura|🎲 Dado|🧩 Puzzle|🎈 Palloncino|🎁 Regalo|🪁 Aquilone|🎣 Pesca|🏆 Coppa|🎮 Videogiochi|📺 TV|🎬 Cinema|🎤 Microfono|🃏 Carte|🎭 Teatro'],
- ['Oggetti','#f0f2f6','#97a3b6','🔑 Chiave|🔒 Lucchetto|💡 Lampadina|🕯️ Candela|⏰ Sveglia|📱 Telefono|💻 Computer|📷 Fotocamera|📚 Libri|✏️ Matita|✂️ Forbici|🧲 Calamita|🔨 Martello|🪜 Scala|🧹 Scopa|🛁 Vasca|🪑 Sedia|🛏️ Letto|☂️ Ombrello|👓 Occhiali|👑 Corona|🎩 Cilindro|👟 Scarpa|🧦 Calzini|💍 Anello|💰 Soldi|✉️ Lettera|🗺️ Mappa|🧭 Bussola|⚓ Ancora|🧸 Orsacchiotto|🪞 Specchio|🧳 Valigia|🪥 Spazzolino'],
- ['Personaggi','#ffe6d6','#e58b6b','👶 Neonato|👵 Nonna|🧙 Mago|🧜‍♀️ Sirena|🦸 Supereroe|👮 Poliziotto|🧑‍🍳 Cuoco|🧑‍🚀 Astronauta|🧑‍⚕️ Medico|🧑‍🏫 Insegnante|🧑‍🌾 Contadino|🤴 Principe|👸 Principessa|🧛 Vampiro|🤡 Clown|🥷 Ninja|👻 Fantasma|🤖 Robot|👽 Alieno|🎅 Babbo Natale|🧟 Zombie|🧚 Fata'],
- ['Emozioni','#fde6f6','#c972b5','😂 Risata|😱 Paura|😴 Sonno|😍 Innamorato|😡 Rabbia|🤢 Nausea|🥶 Freddo|🥵 Caldo|🤔 Dubbio|🥳 Festa|😭 Pianto|🤫 Segreto|❤️ Cuore|💔 Cuore spezzato|💀 Teschio|🤯 Mente esplosa'],
- ['Attività','#dcf8f6','#33a9a5','🏊 Nuoto|🧘 Yoga|🏂 Snowboard|💃 Ballo|🛒 Spesa|🧗 Arrampicata|🏋️ Palestra|🚴 Ciclismo|🎯 Freccette|🏄 Surf|⛷️ Sci|🛌 Pisolino|🧑‍💻 Lavoro|🍳 Cucinare|📖 Lettura|🧺 Picnic']
+ ['Animali','#fff0dc','#d98a5a','🐶 Cane=Dog|🐱 Gatto=Cat|🐭 Topo=House mouse|🦁 Leone=Lion|🐸 Rana=Frog|🐧 Pinguino=Penguin|🐝 Ape=Western honey bee|🐌 Lumaca=Snail|🦋 Farfalla=Butterfly|🐙 Polpo=Octopus|🦈 Squalo=Great white shark|🐢 Tartaruga=Turtle|🦒 Giraffa=Giraffe|🐘 Elefante=Elephant|🦉 Gufo=Owl|🐍 Serpente=Snake|🦕 Dinosauro=Tyrannosaurus|🐴 Cavallo=Horse|🐷 Maiale=Domestic pig|🐄 Mucca=Cattle|🦊 Volpe=Red fox|🐻 Orso=Brown bear|🦜 Pappagallo=Scarlet macaw|🐳 Balena=Humpback whale|🦩 Fenicottero=Flamingo|🦔 Riccio=European hedgehog|🕷️ Ragno=Spider|🐒 Scimmia=Japanese macaque'],
+ ['Cibo','#ffe4e1','#e8676b','🍎 Mela=Apple|🍌 Banana=Banana|🍋 Limone=Lemon|🍉 Anguria=Watermelon|🍓 Fragola=Strawberry|🥕 Carota=Carrot|🌶️ Peperoncino=Chili pepper|🍕 Pizza=Pizza|🍝 Spaghetti=Spaghetti|🍦 Gelato=Gelato|🎂 Torta=Cake|🍪 Biscotto=Cookie|🧀 Formaggio=Cheese|🥚 Uovo=Egg as food|🍞 Pane=Bread|☕ Caffè=Espresso|🍷 Vino=Wine|🍯 Miele=Honey|🍿 Popcorn=Popcorn|🍔 Hamburger=Hamburger|🍣 Sushi=Sushi|🥐 Cornetto=Croissant|🍫 Cioccolato=Chocolate|🧄 Aglio=Garlic|🍇 Uva=Grape|🥑 Avocado=Avocado|🍺 Birra=Beer|🍭 Lecca-lecca=Lollipop'],
+ ['Cielo','#dcefff','#5e9ee8','☀️ Sole=Sun|🌙 Luna=Moon|⭐ Stella=Star|☁️ Nuvola=Cumulus cloud|🌧️ Pioggia=Rain|⛄ Pupazzo di neve=Snowman|🌈 Arcobaleno=Rainbow|⚡ Fulmine=Lightning|🌪️ Tornado=Tornado|❄️ Neve=Snow|🪐 Pianeta=Saturn|🌍 Terra=Earth|☄️ Cometa=Comet|🌫️ Nebbia=Fog'],
+ ['Natura','#e6f7d6','#5f9e48','🔥 Fuoco=Fire|💧 Goccia=Drop (liquid)|🌋 Vulcano=Volcano|🏔️ Montagna=Matterhorn|🌊 Onda=Wind wave|🌵 Cactus=Cactus|🌲 Abete=Fir|🍄 Fungo=Amanita muscaria|🌹 Rosa=Rose|🌻 Girasole=Common sunflower|🍂 Foglie=Autumn leaf color|🏝️ Isola=Island|🌴 Palma=Arecaceae|🪨 Sasso=Rock (geology)|🌷 Tulipano=Tulip|🍀 Quadrifoglio=Four-leaf clover|🌾 Grano=Wheat|🐚 Conchiglia=Seashell'],
+ ['Mezzi','#ebe6ff','#8170e6','🚗 Auto=Car|🚲 Bici=Bicycle|✈️ Aereo=Airliner|🚀 Razzo=Rocket|🚂 Treno=Train|⛵ Barca a vela=Sailboat|🚁 Elicottero=Helicopter|🛴 Monopattino=Kick scooter|🚒 Pompieri=Fire engine|🛸 UFO=Unidentified flying object|🚑 Ambulanza=Ambulance|🚜 Trattore=Tractor|🏍️ Moto=Motorcycle|🛳️ Nave=Cruise ship|🚌 Autobus=Bus|🛶 Canoa=Canoe'],
+ ['Luoghi','#ffe3ea','#e9738f','🏠 Casa=House|🏰 Castello=Neuschwanstein Castle|⛪ Chiesa=Church (building)|🏥 Ospedale=Hospital|🏫 Scuola=School|🎡 Luna park=Amusement park|⛺ Tenda=Tent|🗼 Torre=Eiffel Tower|🏟️ Stadio=Stadium|🏖️ Spiaggia=Beach|🏜️ Deserto=Desert|🌆 Città=City|🏛️ Museo=Museum|🎪 Circo=Circus|🏦 Banca=Bank|🗽 Statua della Libertà=Statue of Liberty|🌉 Ponte=Golden Gate Bridge|🏭 Fabbrica=Factory'],
+ ['Svago','#fff6b8','#eab42a','⚽ Pallone=Ball (association football)|🎸 Chitarra=Guitar|🎹 Pianoforte=Piano|🥁 Tamburo=Drum|🎨 Pittura=Palette (painting)|🎲 Dadi=Dice|🧩 Puzzle=Jigsaw puzzle|🎈 Palloncino=Balloon|🎁 Regalo=Gift wrapping|🪁 Aquilone=Kite|🎣 Pesca=Fishing rod|🏆 Coppa=Trophy|🎮 Videogiochi=Gamepad|📺 TV=Television set|🎬 Cinema=Movie theater|🎤 Microfono=Microphone|🃏 Carte=Playing card|🎭 Teatro=Theatre'],
+ ['Oggetti','#f0f2f6','#97a3b6','🔑 Chiave=Key (lock)|🔒 Lucchetto=Padlock|💡 Lampadina=Incandescent light bulb|🕯️ Candela=Candle|⏰ Sveglia=Alarm clock|📱 Telefono=Smartphone|💻 Computer=Laptop|📷 Fotocamera=Camera|📚 Libri=Book|✏️ Matita=Pencil|✂️ Forbici=Scissors|🧲 Calamita=Magnet|🔨 Martello=Hammer|🪜 Scala=Ladder|🧹 Scopa=Broom|🛁 Vasca=Bathtub|🪑 Sedia=Chair|🛏️ Letto=Bed|☂️ Ombrello=Umbrella|👓 Occhiali=Glasses|👑 Corona=Crown (headgear)|🎩 Cilindro=Top hat|👟 Scarpa=Sneakers|🧦 Calzini=Sock|💍 Anello=Ring (jewellery)|💰 Soldi=Banknote|✉️ Lettera=Envelope|🗺️ Mappa=Map|🧭 Bussola=Compass|⚓ Ancora=Anchor|🧸 Orsacchiotto=Teddy bear|🪞 Specchio=Mirror|🧳 Valigia=Suitcase|🪥 Spazzolino=Toothbrush|🧽 Spugna=Sponge (tool)|🪣 Secchio=Bucket|🎒 Zaino=Backpack|👜 Borsa=Handbag|⌚ Orologio=Watch|🛋️ Divano=Couch|🚪 Porta=Door|🪟 Finestra=Window|🧺 Cesto=Basket|🪒 Rasoio=Razor|🧻 Carta igienica=Toilet paper|🧼 Sapone=Soap|🖊️ Penna=Ballpoint pen|📏 Righello=Ruler|🗑️ Cestino=Waste container|🧮 Abaco=Abacus|🔦 Torcia=Flashlight|🕰️ Orologio a pendolo=Pendulum clock|📻 Radio=Radio receiver|☎️ Telefono fisso=Rotary dial|🎧 Cuffie=Headphones|⌨️ Tastiera=Computer keyboard|💾 Floppy=Floppy disk|💿 CD=Compact disc|🪆 Matrioska=Matryoshka doll|🏺 Anfora=Amphora|🧵 Rocchetto=Spool|🧶 Gomitolo=Yarn|🪡 Ago=Sewing needle|🥄 Cucchiaio=Spoon|🍴 Forchetta=Fork|🔪 Coltello=Kitchen knife|🫖 Teiera=Teapot|🥢 Bacchette=Chopsticks|🧊 Ghiaccio=Ice cube|🪴 Pianta=Houseplant|🧯 Estintore=Fire extinguisher'],
+ ['Minuteria','#eef1f5','#7b8794','!🔩 Vite=Screw|🔩 Bullone=Bolt (fastener)|!🔩 Dado=Nut (hardware)|!🔩 Rondella=Washer (hardware)|!🔨 Chiodo=Nail (fastener)|!🌀 Molla=Spring (device)|📎 Graffetta=Paper clip|📌 Puntina=Drawing pin|🧷 Spilla da balia=Safety pin|!🔩 Rivetto=Rivet|!🔩 Tassello=Wall plug|!🚪 Cerniera=Hinge|⛓️ Catena=Chain|🔧 Chiave inglese=Wrench|🪛 Cacciavite=Screwdriver|!🔧 Pinza=Pliers|⚙️ Ingranaggio=Gear|🪝 Gancio=Hook|!🧗 Moschettone=Carabiner|!🔧 Brugola=Hex key|!🔌 Fascetta=Cable tie|🗜️ Morsetto=Clamp (tool)|🪚 Sega=Saw|🧰 Cassetta degli attrezzi=Toolbox|🔌 Spina=AC power plugs and sockets|!📏 Metro=Tape measure|!⚙️ Cuscinetto=Ball bearing|!🧻 Nastro adesivo=Duct tape|!🔧 Trapano=Drill'],
+ ['Scienza','#e7f0ff','#4263eb','🔬 Microscopio=Microscope|🔭 Telescopio=Telescope|🧪 Provetta=Test tube|⚗️ Alambicco=Alembic|🧫 Capsula di Petri=Petri dish|🧬 DNA=DNA|⚛️ Atomo=Atom|🌡️ Termometro=Thermometer|⚖️ Bilancia=Weighing scale|🔋 Batteria=Electric battery|💎 Cristallo=Quartz|🦠 Batterio=Bacteria|🧠 Cervello=Human brain|🦴 Osso=Bone|🔍 Lente d’ingrandimento=Magnifying glass|🛰️ Satellite=Satellite|💉 Siringa=Syringe|🩺 Stetoscopio=Stethoscope|🥽 Occhiali protettivi=Goggles|📡 Antenna parabolica=Satellite dish|🌌 Galassia=Andromeda Galaxy|!🧪 Beuta=Erlenmeyer flask|!🧪 Becher=Beaker (laboratory equipment)|!🧪 Pipetta=Pipette|!🌈 Prisma=Prism (optics)|!💾 Circuito=Printed circuit board|!⚛️ Tavola periodica=Periodic table|!☄️ Meteorite=Meteorite|!🪨 Minerale=Pyrite|!🧠 Neurone=Neuron|!⏱️ Pendolo=Pendulum|!🔥 Becco Bunsen=Bunsen burner|!🦴 Fossile=Ammonoidea'],
+ ['Personaggi','#ffe6d6','#e58b6b','👶 Neonato=Infant|👵 Nonna|🧙 Mago|🧜‍♀️ Sirena|🦸 Supereroe|👮 Poliziotto=Police officer|🧑‍🍳 Cuoco=Chef|🧑‍🚀 Astronauta=Astronaut|🧑‍⚕️ Medico=Physician|🧑‍🏫 Insegnante=Teacher|🧑‍🌾 Contadino=Farmer|🤴 Principe|👸 Principessa|🧛 Vampiro|🤡 Clown=Clown|🥷 Ninja|👻 Fantasma|🤖 Robot=Robot|👽 Alieno|🎅 Babbo Natale=Santa Claus|🧟 Zombie|🧚 Fata'],
+ ['Emozioni','#fde6f6','#c972b5','😂 Risata|😱 Paura|😴 Sonno|😍 Innamorato|😡 Rabbia|🤢 Nausea|🥶 Freddo|🥵 Caldo|🤔 Dubbio|🥳 Festa|😭 Pianto|🤫 Segreto|❤️ Cuore|💔 Cuore spezzato|💀 Teschio=Human skull|🤯 Mente esplosa'],
+ ['Attività','#dcf8f6','#33a9a5','🏊 Nuoto=Swimming|🧘 Yoga=Yoga|🏂 Snowboard=Snowboarding|💃 Ballo=Dance|🛒 Spesa=Shopping cart|🧗 Arrampicata=Climbing|🏋️ Palestra=Gym|🚴 Ciclismo=Cycling|🎯 Freccette=Darts|🏄 Surf=Surfing|⛷️ Sci=Skiing|🛌 Pisolino=Nap|🧑‍💻 Lavoro=Office|🍳 Cucinare=Cooking|📖 Lettura=Reading|🧺 Picnic=Picnic']
 ];
 const POOL=[];
-GROUPS.forEach((g,gi)=>g[3].split('|').forEach(s=>{const k=s.indexOf(' ');POOL.push([s.slice(0,k),s.slice(k+1),gi]);}));
+GROUPS.forEach((g,gi)=>g[3].split('|').forEach(s=>{
+  let only=false; if(s[0]==='!'){only=true;s=s.slice(1);}
+  const k=s.indexOf(' '), rest=s.slice(k+1), eq=rest.indexOf('=');
+  POOL.push([s.slice(0,k), eq<0?rest:rest.slice(0,eq), gi, eq<0?'':rest.slice(eq+1), only]);
+}));
 const PAIRC=['#3a6df0','#f08c1a','#16a37b','#9b5de5','#e63946','#0aa5c2','#c08a00','#6d4c41'];
 const PCOL=['#e63970','#3a6df0','#e08a00','#16a37b','#8f5bd6','#0aa5c2','#c2410c','#5c6bc0','#2e7d32','#8d6e63'];
-const MAXP=10, MAXPH=200, KEY='stessa-idea-game-v2', PKEY='stessa-idea-prefs-v1';
+const MAXP=10, MAXPH=200;
+const KEY='stessa-idea-game-v2', PKEY='stessa-idea-prefs-v1', HKEY='stessa-idea-host-v1', CKEY='stessa-idea-client-v1', IDKEY='stessa-idea-pid';
 const GAME=['handoff','pick','revealIntro','reveal','scores'];
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+const QRJS='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+const PEER_PREFIX='stessa-idea-', CODE_CHARS='ABCDEFGHJKLMNPQRSTUVWXYZ';
+const IN_CLAUDE=!!window.claude||/(^|\.)(claude\.ai|claudeusercontent\.com|anthropic\.com)$/.test(location.hostname);
+const ONLINE=!IN_CLAUDE&&('RTCPeerConnection' in window);
+const REAL_OK=!IN_CLAUDE&&('fetch' in window);
+const WKEY='stessa-idea-wiki-v1';
+const WIKI_API='https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*';
+const DECKNAME={reali:'Foto reali',illustrazioni:'Carte illustrate',foto:'Foto dell’host',misto:'Foto dell’host e foto reali'};
 const $app=document.getElementById('app');
 
-function defaultState(){return{screen:'setup',players:[],settings:{rounds:5,images:12,pairs:4,deck:'illustrazioni'},round:1,used:[],board:[],turn:0,choices:[],cur:{pairs:[],pending:null},revealOrder:[],revealIdx:0,roundPts:[],applied:false};}
-let S=defaultState(), saved=null, lastScreen=null;
+/* ---------- State ---------- */
+function defaultState(){return{screen:'home',players:[],settings:{rounds:5,images:12,pairs:4,deck:REAL_OK?'reali':'illustrazioni',timer:60},round:1,used:[],board:[],turn:0,choices:[],cur:{pairs:[],pending:null},revealOrder:[],revealIdx:0,roundPts:[],applied:false};}
+let S=defaultState(), saved=null, hostSaved=null, clientSaved=null, lastScreen=null;
+const UI={myName:'',joinCode:'',joinName:'',photosBack:'home',creditsBack:'home'};
 let PHOTOS=[], PHMAP=new Map();
-function setPhotos(a){PHOTOS=a.slice().sort((x,y)=>x.added-y.added);PHMAP=new Map(PHOTOS.map(p=>[p.id,p]));}
+const MEDIA=new Map(), NETSRC=new Map();
+let MYPID='';
+try{MYPID=localStorage.getItem(IDKEY)||'';}catch(e){}
+if(!MYPID){MYPID=Math.random().toString(36).slice(2,10)+Date.now().toString(36);try{localStorage.setItem(IDKEY,MYPID);}catch(e){}}
 
 try{
   const g=JSON.parse(localStorage.getItem(KEY)||'null');
   if(g&&GAME.includes(g.screen)&&Array.isArray(g.board)&&typeof g.board[0]==='string') saved=g;
   const pr=JSON.parse(localStorage.getItem(PKEY)||'null');
-  if(pr){ if(Array.isArray(pr.names)) S.players=pr.names.slice(0,MAXP).map(n=>({name:String(n),total:0})); if(pr.settings) Object.assign(S.settings,pr.settings); }
+  if(pr){
+    if(Array.isArray(pr.names)) S.players=pr.names.slice(0,MAXP).map(n=>({name:String(n),total:0}));
+    if(pr.settings) Object.assign(S.settings,pr.settings);
+    if(pr.myName) UI.myName=String(pr.myName).slice(0,16);
+    if(REAL_OK&&!pr.v2&&S.settings.deck==='illustrazioni') S.settings.deck='reali';
+  }
+  if(!REAL_OK&&S.settings.deck==='reali') S.settings.deck='illustrazioni';
+  const h=JSON.parse(localStorage.getItem(HKEY)||'null');
+  if(h&&h.G&&h.G.code&&Date.now()-h.t<6*3600e3) hostSaved=h;
+  const cs=JSON.parse(localStorage.getItem(CKEY)||'null');
+  if(cs&&/^[A-Z]{4}$/.test(cs.code)&&cs.name&&Date.now()-cs.t<6*3600e3) clientSaved={code:cs.code,name:String(cs.name).slice(0,16),t:cs.t};
 }catch(e){}
 
-/* IndexedDB for photos (stay on this device) */
+function setPhotos(a){PHOTOS=a.slice().sort((x,y)=>x.added-y.added);PHMAP=new Map(PHOTOS.map(p=>[p.id,p]));}
+
+/* ---------- Photos (IndexedDB, stay on this device) ---------- */
 let dbp;
 function idb(){return dbp||(dbp=new Promise((res,rej)=>{try{if(!window.indexedDB)return rej(new Error('no idb'));const r=indexedDB.open('stessa-idea',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}}));}
 function tx(mode,fn){return idb().then(db=>new Promise((res,rej)=>{const t=db.transaction('photos',mode);const r=fn(t.objectStore('photos'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);}));}
@@ -255,96 +349,241 @@ const idbAll=()=>tx('readonly',s=>s.getAll());
 const idbPut=p=>tx('readwrite',s=>s.put(p));
 const idbDel=id=>tx('readwrite',s=>s.delete(id));
 const idbClear=()=>tx('readwrite',s=>s.clear());
-
 function readAsDataURL(f){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(r.error);r.readAsDataURL(f);});}
-async function shrink(file){
-  const url=await readAsDataURL(file);
-  const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=url;});
-  const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h),o=Math.min(560,s);
+function loadImg(src){return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error('img'));i.src=src;});}
+function squareJpeg(img,max,q){
+  const w=img.naturalWidth,h=img.naturalHeight,s=Math.min(w,h),o=Math.min(max,s);
   const c=document.createElement('canvas');c.width=c.height=o;
   c.getContext('2d').drawImage(img,(w-s)/2,(h-s)/2,s,s,0,0,o,o);
-  return c.toDataURL('image/jpeg',.82);
+  return c.toDataURL('image/jpeg',q);
+}
+async function shrink(file){return squareJpeg(await loadImg(await readAsDataURL(file)),560,.82);}
+function netSrc(id){
+  if(NETSRC.has(id)) return Promise.resolve(NETSRC.get(id));
+  const ph=PHMAP.get(id.slice(1)); if(!ph) return Promise.resolve(null);
+  return loadImg(ph.src).then(img=>{const s=squareJpeg(img,320,.72);NETSRC.set(id,s);return s;}).catch(()=>null);
 }
 
+/* ---------- Utils ---------- */
 function persist(){
   try{
     if(S.screen==='final') localStorage.removeItem(KEY);
     else if(GAME.includes(S.screen)) localStorage.setItem(KEY,JSON.stringify(S));
-    localStorage.setItem(PKEY,JSON.stringify({names:S.players.map(p=>p.name),settings:S.settings}));
+    localStorage.setItem(PKEY,JSON.stringify({names:S.players.map(p=>p.name),settings:S.settings,myName:UI.myName,v2:true}));
   }catch(e){}
 }
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function initial(n){const c=Array.from(String(n).trim())[0]||'?';return c.toUpperCase();}
 function pcol(i){return PCOL[i%PCOL.length];}
-function dot(i,size){return `<span class="dot" style="background:${pcol(i)}${size?';width:'+size+'px;height:'+size+'px':''}">${esc(initial(S.players[i].name))}</span>`;}
-function chip(i){return `<span class="chip">${dot(i)}${esc(S.players[i].name)}</span>`;}
-function curP(){return (S.turn+S.round-1)%S.players.length;}
+function dotN(i,name,size){return `<span class="dot" style="background:${pcol(i)}${size?`;width:${size}px;height:${size}px`:''}">${esc(initial(name))}</span>`;}
+function chipN(i,name){return `<span class="chip">${dotN(i,name)}${esc(name)}</span>`;}
 let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600);}
 function seg(k,opts,val,cls){return `<div class="seg ${cls||''}" role="group">${opts.map(o=>{const v=Array.isArray(o)?o[0]:o,l=Array.isArray(o)?o[1]:o;return `<button class="${v===val?'on':''}" aria-pressed="${v===val}" data-act="set" data-k="${k}" data-v="${v}">${l}</button>`;}).join('')}</div>`;}
-function ranked(){const arr=S.players.map((p,i)=>({p,i,r:S.roundPts[i]||0})).sort((a,b)=>b.p.total-a.p.total);arr.forEach(x=>{x.rank=1+arr.filter(y=>y.p.total>x.p.total).length;});return arr;}
 function medal(r){return r===1?'🥇':r===2?'🥈':r===3?'🥉':r;}
+function ranked(players,roundPts){const arr=players.map((p,i)=>({p,i,r:(roundPts&&roundPts[i])||0})).sort((a,b)=>b.p.total-a.p.total);arr.forEach(x=>{x.rank=1+arr.filter(y=>y.p.total>x.p.total).length;});return arr;}
+function fmt(ms){const s=Math.ceil(ms/1000);return s>=60?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:String(s);}
+function fmtLong(sec){return sec<60?`${sec} secondi`:sec===60?'1 minuto':sec===90?'1 minuto e mezzo':`${sec/60} minuti`;}
+function backBar(title,act,to){return `<header class="bar"><button class="btn back" data-act="${act||'nav'}" data-to="${to||'home'}">‹ Indietro</button><span class="bar-title">${title}</span><span class="bar-spacer"></span></header>`;}
+function waitBar(txt){return `<div class="actionbar"><div class="ab"><div class="waitnote">⏳ ${txt}</div></div></div>`;}
+function newCode(){let c='';for(let i=0;i<4;i++)c+=CODE_CHARS[Math.floor(Math.random()*CODE_CHARS.length)];return c;}
+function joinURL(code){return location.origin+location.pathname+'#'+code;}
 
+/* ---------- Cards ---------- */
 function item(id){
-  if(id[0]==='e'){const p=POOL[+id.slice(1)];return p?{kind:'e',e:p[0],l:p[1],g:GROUPS[p[2]]}:{kind:'m',l:''};}
-  const ph=PHMAP.get(id.slice(1));
-  return ph?{kind:'p',src:ph.src,l:''}:{kind:'m',l:''};
+  if(id[0]==='e'){const p=POOL[+id.slice(1)];return p?{kind:'e',e:p[0],l:p[1],g:GROUPS[p[2]],w:p[3]}:{kind:'m',l:''};}
+  const ph=PHMAP.get(id.slice(1)), src=ph?ph.src:MEDIA.get(id);
+  return src?{kind:'p',src,l:''}:{kind:'m',l:''};
 }
 function art(id){
   const it=item(id);
-  if(it.kind==='e') return `<span class="art" style="--g1:${it.g[1]};--g2:${it.g[2]}"><span class="emo">${it.e}</span></span>`;
+  if(it.kind==='e'){
+    const w=it.w&&isReal()?WIKI[it.w]:null, ok=w&&w.s&&w.s.indexOf('https://upload.wikimedia.org/')===0&&!DEAD.has(w.s);
+    const big=ok&&!BIGFAIL.has(w.s)?bigThumb(w.s):'';
+    const img=ok?`<img class="real" src="${esc(big||w.s)}" data-base="${esc(w.s)}" data-alt="${big&&big!==w.s?esc(w.s):''}" alt="" draggable="false" onload="this.classList.add('ok')" onerror="realFail(this)">`:'';
+    return `<span class="art" style="--g1:${it.g[1]};--g2:${it.g[2]}"><span class="emo">${it.e}</span>${img}</span>`;
+  }
   if(it.kind==='p') return `<span class="art ph"><img src="${it.src}" alt="" draggable="false"></span>`;
   return `<span class="art miss"><span class="emo">🖼️</span></span>`;
 }
 function emoArt(e,gi){const g=GROUPS[gi];return `<span class="art" style="--g1:${g[1]};--g2:${g[2]}"><span class="emo">${e}</span></span>`;}
-function deckNote(){
-  const st=S.settings, n=PHOTOS.length, N=st.images;
-  if(st.deck==='illustrazioni') return `${POOL.length} carte illustrate in ${GROUPS.length} categorie: animali, cibo, luoghi, personaggi, emozioni e altro.`;
-  if(st.deck==='foto') return n>=N?`Si gioca con le vostre ${n} foto.`:`Avete ${n} foto: ne servono ${N} per round, le mancanti saranno carte illustrate.`;
-  return n?`Metà carte con le vostre foto, metà illustrate.`:`Aggiungete qualche foto per mescolarle alle carte illustrate.`;
+function makeBoard(st,used){
+  const N=st.images, real=REAL_OK&&st.deck!=='illustrazioni';
+  const emo=POOL.map((p,i)=>(real?p[3]:!p[4])?'e'+i:null).filter(Boolean), ph=PHOTOS.map(p=>'p'+p.id);
+  let nPh=0;
+  if(st.deck==='foto') nPh=Math.min(N,ph.length);
+  else if(st.deck==='misto') nPh=Math.min(Math.floor(N/2),ph.length);
+  const pick=(list,k)=>{const fresh=shuffle(list.filter(x=>!used.includes(x)));return (fresh.length>=k?fresh:fresh.concat(shuffle(list.filter(x=>used.includes(x))))).slice(0,k);};
+  const b=shuffle(pick(ph,nPh).concat(pick(emo,N-nPh)));
+  used.push(...b);
+  if(real) ensureWiki(b);
+  return b;
 }
 
-function brk(pi){
-  const c={}; S.revealOrder.forEach(q=>{c[q.x+'|'+q.y]=q.who.length;});
-  const sh=(S.choices[pi]||[]).map(([x,y])=>(c[x+'|'+y]||1)-1).filter(v=>v>0);
+/* ---------- Real photos from Wikipedia / Wikimedia Commons ---------- */
+let WIKI={};
+const BIGFAIL=new Set(), DEAD=new Set();
+function realFail(img){
+  const base=img.dataset.base;
+  if(img.dataset.alt){BIGFAIL.add(base);img.src=img.dataset.alt;img.dataset.alt='';}
+  else{DEAD.add(base);img.remove();}
+}
+try{WIKI=JSON.parse(localStorage.getItem(WKEY)||'{}')||{};}catch(e){}
+const wikiPending=new Set(), wikiFail={};
+function curDeck(){return (NET.mode&&P)?P.settings.deck:S.settings.deck;}
+function isReal(){return REAL_OK&&curDeck()!=='illustrazioni';}
+function bigThumb(src){return /\/thumb\//.test(src)?src.replace(/\/\d+px-([^\/]+)$/,'/500px-$1'):src;}
+function ensureWiki(ids){
+  if(!REAL_OK) return Promise.resolve();
+  const titles=[...new Set(ids.filter(id=>id[0]==='e').map(id=>POOL[+id.slice(1)]).filter(p=>p&&p[3]).map(p=>p[3]))]
+    .filter(t=>!(t in WIKI)&&!wikiPending.has(t)&&!(Date.now()-(wikiFail[t]||0)<60000));
+  if(!titles.length){preloadReal(ids);return Promise.resolve();}
+  const batches=[]; for(let i=0;i<titles.length;i+=50) batches.push(titles.slice(i,i+50));
+  return Promise.all(batches.map(fetchWikiBatch)).then(r=>{
+    if(!r.some(Boolean)) return;
+    try{localStorage.setItem(WKEY,JSON.stringify(WIKI));}catch(e){}
+    preloadReal(ids); renderSoon();
+  });
+}
+function fetchWikiBatch(ts){
+  ts.forEach(t=>wikiPending.add(t));
+  const url=WIKI_API+'&prop=pageimages&piprop=thumbnail%7Cname&pithumbsize=500&pilimit=50&redirects=1&titles='+encodeURIComponent(ts.join('|'));
+  return fetch(url).then(r=>r.json()).then(d=>{
+    const q=(d&&d.query)||{}, map={};
+    ts.forEach(t=>{map[t]=t;});
+    const follow=arr=>(arr||[]).forEach(x=>{Object.keys(map).forEach(k=>{if(map[k]===x.from)map[k]=x.to;});});
+    follow(q.normalized); follow(q.redirects);
+    const byTitle={}; Object.values(q.pages||{}).forEach(pg=>{byTitle[pg.title]=pg;});
+    ts.forEach(t=>{const pg=byTitle[map[t]];WIKI[t]=pg&&pg.thumbnail&&pg.thumbnail.source?{s:String(pg.thumbnail.source),f:String(pg.pageimage||''),p:String(pg.title||t)}:{s:''};});
+    return true;
+  }).catch(()=>{const now=Date.now();ts.forEach(t=>{wikiFail[t]=now;});return false;}).finally(()=>ts.forEach(t=>wikiPending.delete(t)));
+}
+function preloadReal(ids){
+  if(!isReal()) return;
+  ids.forEach(id=>{if(id[0]!=='e')return;const p=POOL[+id.slice(1)],w=p&&p[3]&&WIKI[p[3]];if(w&&w.s){const i=new Image();i.src=bigThumb(w.s);}});
+}
+let rs=null;
+function renderSoon(){
+  if(rs) return;
+  rs=requestAnimationFrame(()=>{rs=null;const a=document.activeElement;if(a&&a.tagName==='INPUT')return;render();});
+}
+const CRED={};
+function stripHTML(h){if(!h)return '';try{return new DOMParser().parseFromString(String(h),'text/html').body.textContent.replace(/\s+/g,' ').trim().slice(0,90);}catch(e){return '';}}
+function loadCredits(ids){
+  const files=[...new Set(ids.filter(id=>id[0]==='e').map(id=>{const p=POOL[+id.slice(1)],w=p&&p[3]&&WIKI[p[3]];return w&&w.f?w.f.replace(/_/g,' '):'';}).filter(f=>f&&!(f in CRED)))];
+  if(!files.length) return;
+  files.forEach(f=>{CRED[f]=null;});
+  fetch(WIKI_API+'&prop=imageinfo&iiprop=extmetadata&iiextmetadatafilter=Artist%7CLicenseShortName&titles='+encodeURIComponent(files.map(f=>'File:'+f).join('|')))
+    .then(r=>r.json()).then(d=>{
+      Object.values((d&&d.query&&d.query.pages)||{}).forEach(pg=>{
+        const em=(pg.imageinfo&&pg.imageinfo[0]&&pg.imageinfo[0].extmetadata)||{};
+        const k=String(pg.title||'').replace(/^File:/,'');
+        if(k in CRED) CRED[k]={a:stripHTML(em.Artist&&em.Artist.value),l:stripHTML(em.LicenseShortName&&em.LicenseShortName.value)};
+      });
+    }).catch(()=>{}).finally(()=>{files.forEach(f=>{if(CRED[f]===null)CRED[f]={a:'',l:''};});if(S.screen==='credits')render();});
+}
+function computeOrder(ch){
+  const m={};
+  ch.forEach((ps,pi)=>(ps||[]).forEach(([x,y])=>{const k=x+'|'+y;(m[k]=m[k]||{x,y,who:[]}).who.push(pi);}));
+  const order=shuffle(Object.values(m)).sort((a,b)=>a.who.length-b.who.length);
+  const pts=ch.map(ps=>(ps||[]).reduce((s,[x,y])=>s+m[x+'|'+y].who.length-1,0));
+  return {order,pts};
+}
+function brk(order,pi){
+  const sh=order.filter(q=>q.who.length>1&&q.who.includes(pi)).map(q=>q.who.length-1);
   return sh.length?`${sh.length} ${sh.length===1?'coppia':'coppie'} in comune: ${sh.map(v=>'+'+v).join(' ')}`:'Nessuna coppia in comune';
 }
-const V={
-setup(){
-  const p=S.players, st=S.settings, maxPairs=Math.floor(st.images/2);
-  const pairOpts=[2,3,4,5,6].filter(x=>x<=maxPairs);
-  const prevPh=PHOTOS.slice(-5).reverse();
-  return `
-  <header class="hero">
-    <div class="logo" aria-hidden="true"><span class="t">${emoArt('🐶',0)}</span><span class="eq">=</span><span class="t">${emoArt('🦴',7)}</span></div>
-    <h1>Stessa Idea</h1>
-    <p class="lead">Abbina le immagini come le abbinerebbero gli altri.</p>
-  </header>
-  ${saved?`<section class="card resume"><div><strong>Hai una partita in corso</strong><div class="small muted">Round ${saved.round} di ${saved.settings.rounds}, ${saved.players.length} giocatori</div></div><button class="btn" data-act="resume">Riprendi</button></section>`:''}
-  <section class="card">
-    <h2>Giocatori</h2>
-    <div class="chips">${p.length?p.map((pl,i)=>`<span class="chip">${dot(i)}${esc(pl.name)}<button data-act="rm" data-i="${i}" aria-label="Rimuovi ${esc(pl.name)}">×</button></span>`).join(''):'<p class="muted small">Aggiungi almeno 2 giocatori. Con 3 o più è molto più divertente.</p>'}</div>
-    ${p.length<MAXP?`<div class="row"><input id="newName" type="text" maxlength="16" placeholder="Nome del giocatore" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn sun" data-act="add">Aggiungi</button></div>`:`<p class="muted small">Massimo ${MAXP} giocatori.</p>`}
-  </section>
-  <section class="card">
+
+/* ---------- Timer ---------- */
+let deadline=null, timerTotal=1, expired=false, onExpire=null;
+function startTimer(ms,cb){deadline=Date.now()+ms;timerTotal=Math.max(1,ms);expired=false;onExpire=cb;}
+function timerHTML(big){
+  if(!deadline) return '';
+  const rem=Math.max(0,deadline-Date.now());
+  return `<div class="timer ${big?'big':''} ${rem<=10000?'low':''}" id="tmr" role="timer"><span aria-hidden="true">⏱</span><span id="tmrTxt">${fmt(rem)}</span><span class="tbar"><i id="tmrBar" style="width:${Math.min(100,100*rem/timerTotal)}%"></i></span></div>`;
+}
+setInterval(()=>{
+  if(deadline){
+    const rem=Math.max(0,deadline-Date.now());
+    const t=document.getElementById('tmrTxt');
+    if(t){t.textContent=fmt(rem);const b=document.getElementById('tmrBar');if(b)b.style.width=Math.min(100,100*rem/timerTotal)+'%';const w=document.getElementById('tmr');if(w)w.classList.toggle('low',rem<=10000);}
+    if(rem<=0&&!expired){expired=true;if(onExpire)onExpire();}
+  }
+  if(NET.mode==='host'&&G&&G.phase==='pick'&&G.deadline&&Date.now()>G.deadline+3000) finalizeRound();
+  heartbeat();
+},250);
+let lastBeat=0, lastTickAt=Date.now();
+function heartbeat(){
+  const now=Date.now();
+  if(now-lastTickAt>5000){Object.keys(NET.seen).forEach(k=>{NET.seen[k]=now;});if(NET.lastHeard)NET.lastHeard=now;}
+  lastTickAt=now;
+  if(now-lastBeat<4000) return;
+  lastBeat=now;
+  if(NET.mode==='host'&&G){
+    Object.values(NET.conns).forEach(c=>{if(c.open){try{c.send({t:'ping'});}catch(e){}}});
+    let changed=false;
+    G.players.forEach(p=>{
+      if(p.host||!p.online) return;
+      if(now-(NET.seen[p.pid]||0)>16000){
+        const c=NET.conns[p.pid]; delete NET.conns[p.pid];
+        if(c){c.pid=null;try{c.close();}catch(e){}}
+        p.online=false; changed=true;
+      }
+    });
+    if(changed&&!checkAll()) broadcast();
+  }
+  if(NET.mode==='client'&&NET.conn&&NET.conn.open){
+    try{NET.conn.send({t:'ping'});}catch(e){}
+    if(NET.lastHeard&&now-NET.lastHeard>20000){
+      const c=NET.conn; NET.conn=null; NET.connecting=false; NET.lastHeard=0;
+      try{c.close();}catch(e){}
+      clientDrop();
+    }
+  }
+}
+
+/* ---------- Shared view parts ---------- */
+const SAMPLE=['Cane','Pizza','Cacciavite','Microscopio','Treno'].map(l=>'e'+POOL.findIndex(p=>p[1]===l)).filter(id=>id!=='e-1');
+function deckCard(){
+  if(S.settings.deck==='reali') ensureWiki(SAMPLE);
+  const st=S.settings, n=PHOTOS.length, N=st.images, prevPh=PHOTOS.slice(-5).reverse();
+  let note;
+  const fill=REAL_OK?'foto reali':'carte illustrate';
+  if(st.deck==='reali') note=`${POOL.filter(p=>p[3]).length} foto vere da Wikipedia: animali, cibo, oggetti di casa, minuteria, scienza, luoghi e altro. Serve internet per scaricarle; poi restano salvate.`;
+  else if(st.deck==='illustrazioni') note=`${POOL.filter(p=>!p[4]).length} carte illustrate in ${GROUPS.length} categorie, utilizzabili anche senza internet.`;
+  else if(st.deck==='foto') note=n>=N?`Si gioca con le vostre ${n} foto.`:`Avete ${n} foto: ne servono ${N} per round, le mancanti saranno ${fill}.`;
+  else note=n?`Metà carte con le vostre foto, metà ${fill}.`:`Aggiungete qualche foto per mescolarle alle ${fill}.`;
+  if(NET.mode==='host'&&st.deck!=='illustrazioni') note+=' Durante la partita le foto vengono inviate ai telefoni degli altri giocatori.';
+  return `<section class="card">
     <h2>Mazzo</h2>
-    ${seg('deck',[['illustrazioni','Illustrate'],['foto','Le nostre foto'],['misto','Misto']],st.deck,'txt')}
-    <p class="small muted deck-note">${deckNote()}</p>
-    ${prevPh.length&&st.deck!=='illustrazioni'?`<div class="deck-preview">${prevPh.map(x=>`<span class="mt">${art('p'+x.id)}</span>`).join('')}</div>`:''}
-    <button class="btn wide" data-act="photos">📷 Gestisci le foto (${PHOTOS.length})</button>
-  </section>
-  <section class="card">
+    ${seg('deck',(REAL_OK?[['reali','Foto reali']]:[]).concat([['illustrazioni','Illustrate'],['foto','Le nostre foto'],['misto','Misto']]),st.deck,'txt')}
+    <p class="small muted deck-note">${note}</p>
+    ${st.deck==='reali'?`<div class="deck-preview">${SAMPLE.map(id=>`<span class="mt">${art(id)}</span>`).join('')}</div>`
+      :st.deck==='illustrazioni'?`<div class="deck-preview">${SAMPLE.map(id=>`<span class="mt">${art(id)}</span>`).join('')}</div>`
+      :prevPh.length?`<div class="deck-preview">${prevPh.map(x=>`<span class="mt">${art('p'+x.id)}</span>`).join('')}</div>`:''}
+    <button class="btn wide" data-act="photos">📷 Gestisci le foto (${n})</button>
+  </section>`;
+}
+function settingsCard(){
+  const st=S.settings, mp=Math.floor(st.images/2), pairOpts=[2,3,4,5,6].filter(x=>x<=mp);
+  return `<section class="card">
     <h2>Impostazioni</h2>
     <span class="lab">Round</span>${seg('rounds',[3,5,7],st.rounds)}
     <span class="lab">Carte sul tavolo</span>${seg('images',[9,12,16],st.images)}
     <span class="lab">Coppie per giocatore</span>${seg('pairs',pairOpts,st.pairs)}
-  </section>
-  <details class="card rules">
+    <span class="lab">Tempo per fare le coppie</span>${seg('timer',[[0,'No'],[30,'30 s'],[60,'60 s'],[90,'90 s'],[120,'2 min']],st.timer,'txt')}
+  </section>`;
+}
+function summaryCard(st){
+  return `<section class="card"><h2>Regole della partita</h2><div class="summary"><span>${st.rounds} round</span><span>${st.images} carte</span><span>${st.pairs} coppie a testa</span><span>${st.timer?'⏱ '+fmtLong(st.timer):'Senza timer'}</span><span>${esc(DECKNAME[st.deck]||'Carte illustrate')}</span></div></section>`;
+}
+function rulesCard(){
+  return `<details class="card rules">
     <summary>Come si gioca</summary>
     <ol>
-      <li>Ogni round mostra le stesse ${st.images} carte a tutti.</li>
-      <li>A turno, ognuno prende il telefono e forma in segreto ${st.pairs} coppie. Ogni carta può stare in una sola coppia.</li>
-      <li>Quando tutti hanno scelto, il telefono va al centro e le coppie si scoprono una alla volta.</li>
+      <li>Ogni round mostra le stesse carte a tutti.</li>
+      <li>Ognuno forma in segreto le sue coppie. Ogni carta può stare in una sola coppia. Se c’è il timer, allo scadere valgono le coppie fatte fino a quel momento.</li>
+      <li>Quando tutti hanno scelto, le coppie si scoprono una alla volta.</li>
       <li><strong>Coppia solo tua:</strong> nessun altro l’ha fatta, vale 0 punti.</li>
       <li><strong>Coppia in comune:</strong> chi l’ha fatta spiega perché, poi ognuno riceve 1 punto da ciascuno degli altri che l’hanno fatta uguale. Esempio: tu, Anna e Marco avete abbinato Cane e Gatto, quindi 2 punti a testa.</li>
       <li>Dopo l’ultimo round vince chi ha più punti.</li>
@@ -354,13 +593,108 @@ setup(){
       <p>Troppo originale? Rischi che nessuno ti segua: 0 punti. Scontato va bene, ma non puntare a un’associazione esclusiva.</p>
       <p>Pensa a come ragiona il gruppo: amici, famiglia e bambini associano le immagini in modi completamente diversi.</p>
     </div>
-  </details>
+  </details>`;
+}
+function pickHTML(o){
+  const c=o.cur, K=o.K, N=o.board.length, cols=N===16?4:3, full=c.pairs.length>=K;
+  const tiles=o.board.map((id,i)=>{
+    const pr=c.pairs.find(q=>q[0]===i||q[1]===i), it=item(id);
+    let cls='tile', style='', badge='';
+    if(pr){cls+=' paired';style=`--c:${PAIRC[pr[2]]}`;badge=`<span class="badge">${pr[2]+1}</span>`;}
+    else if(c.pending===i) cls+=' pending';
+    else if(full) cls+=' dim';
+    return `<button class="${cls}" style="${style}" data-act="tile" data-i="${i}" aria-label="${esc(it.l||'Foto')}${pr?', coppia '+(pr[2]+1):''}">${art(id)}${it.l?`<span class="lbl">${esc(it.l)}</span>`:''}${badge}</button>`;
+  }).join('');
+  const dots=Array.from({length:K},(_,k)=>{const pr=c.pairs.find(q=>q[2]===k);return `<span class="pdot" style="${pr?'background:'+PAIRC[k]:''}"></span>`;}).join('');
+  const msg=c.pending!==null?'Ora tocca la carta da abbinare.':full?'Fatto! Controlla e conferma.':'Tocca due carte per formare una coppia.';
+  return `<header class="bar">
+      <div><div class="rnd">${o.roundTxt}</div><div class="who-now">${dotN(o.ci,o.name,26)}${esc(o.name)}</div></div>
+      <div class="counter">${timerHTML(false)}<div class="pdots">${dots}</div><div class="small muted">${c.pairs.length} di ${K} coppie</div></div>
+    </header>
+    <p class="instr">${msg}</p>
+    <div class="grid" style="--cols:${cols}" data-cols="${cols}">${tiles}</div>
+    <p class="tip">💡 Non cercare la coppia più geniale: cerca quella che faranno anche gli altri. Tocca una coppia già fatta per scioglierla.</p>
+    <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="${o.act}" ${full?'':'disabled'}>${o.label}</button></div></div>`;
+}
+function revealHTML(o){
+  const ord=o.order, i=o.idx, r=ord[i], n=r.who.length;
+  const A=item(r.x), B=item(r.y), nm=k=>o.names[k]+(k===o.you?' (tu)':'');
+  let pts;
+  if(n===1) pts=`<div class="pts zero">0 punti</div><p class="explain">Nessun altro ha fatto questa coppia, quindi ${esc(nm(r.who[0]))} non prende punti.</p>`;
+  else pts=`<div class="pts">+${n-1} ${n-1===1?'punto':'punti'} a testa</div><p class="explain">${n===o.total?'Tutti d’accordo! ':''}Ognuno riceve 1 punto ${n-1===1?'dall’altro giocatore':'da ciascuno degli altri '+(n-1)} con la stessa coppia.</p><p class="say">🗣️ Ora spiegate perché avete abbinato queste due carte!</p>`;
+  const prev=ord.slice(0,i).reverse().map(q=>`<div class="mini"><span class="mt">${art(q.x)}</span><span class="mt">${art(q.y)}</span><span class="mininames">${q.who.map(k=>esc(o.names[k])).join(', ')}</span><span class="minipts ${q.who.length===1?'zero':''}">+${q.who.length-1}</span></div>`).join('');
+  return `<p class="prog">Coppia ${i+1} di ${ord.length}</p>
+    <div class="reveal ${n>1?'shared':''}">
+      <div class="pairshow">
+        <div class="pc"><div class="ft">${art(r.x)}</div><span class="l">${esc(A.l)}</span></div>
+        <span class="plus">+</span>
+        <div class="pc"><div class="ft">${art(r.y)}</div><span class="l">${esc(B.l)}</span></div>
+      </div>
+      <div class="whos">${r.who.map(k=>chipN(k,nm(k))).join('')}</div>
+      ${pts}
+    </div>
+    ${prev?`<h3 class="sub">Già scoperte</h3>${prev}`:''}`;
+}
+function scoresHTML(players,roundPts,order,round,R){
+  const rows=ranked(players,roundPts), top=order[order.length-1];
+  const tn=top?[item(top.x).l,item(top.y).l].filter(Boolean):[];
+  return `<div class="title-block"><p>Fine del round ${round} di ${R}</p><h1>Classifica</h1><p class="small" style="margin-top:6px">In verde i punti di questo round, a destra il totale.</p></div>
+    ${rows.map(x=>`<div class="srow ${x.rank===1&&x.p.total>0?'first':''}"><span class="rank">${medal(x.rank)}</span>${dotN(x.i,x.p.name)}<span class="sname">${esc(x.p.name)}<span class="brk">${brk(order,x.i)}</span></span><span class="plus-pts">+${x.r}</span><span class="total">${x.p.total}</span></div>`).join('')}
+    ${isReal()?'<p class="ct"><button class="btn ghost" data-act="credits">Crediti delle foto</button></p>':''}
+    ${top&&top.who.length>1?`<div class="card highlight" style="margin-top:18px"><span class="muted small">La coppia più condivisa</span><div class="hl-pair"><span class="mt lg">${art(top.x)}</span><span class="plus">+</span><span class="mt lg">${art(top.y)}</span></div>${tn.length===2?`<strong>${esc(tn[0])} e ${esc(tn[1])}</strong>, scelta`:'Scelta'} da ${top.who.length} giocatori</div>`:''}`;
+}
+function finalHTML(players){
+  const rows=ranked(players,[]), best=rows.length?rows[0].p.total:0, win=rows.filter(x=>x.p.total===best);
+  const head=win.length>1?'Pareggio!':`Vince ${esc(win[0].p.name)}!`;
+  const sub=win.length>1?`${win.map(w=>esc(w.p.name)).join(' e ')} con ${best} punti a testa.`:`Con ${best} punti: la mente più in sintonia con il gruppo.`;
+  return `<header class="hero"><div class="bigemo">🏆</div><h1 style="margin-top:10px">${head}</h1><p class="lead">${sub}</p></header>
+    ${rows.map(x=>`<div class="srow ${x.rank===1?'first':''}"><span class="rank">${medal(x.rank)}</span>${dotN(x.i,x.p.name)}<span class="sname">${esc(x.p.name)}</span><span class="total">${x.p.total}</span></div>`).join('')}`;
+}
+
+/* ---------- Views ---------- */
+const V={
+home(){
+  const hs=hostSaved&&ONLINE&&!(clientSaved&&clientSaved.t>hostSaved.t);
+  return `<header class="hero">
+    <div class="logo" aria-hidden="true"><span class="t">${emoArt('🐶',0)}</span><span class="eq">=</span><span class="t">${emoArt('🦴',7)}</span></div>
+    <h1>Stessa Idea</h1>
+    <p class="lead">Abbina le immagini come le abbinerebbero gli altri.</p>
+  </header>
+  ${saved?`<section class="card resume"><div><strong>Partita in corso su questo telefono</strong><div class="small muted">Round ${saved.round} di ${saved.settings.rounds}, ${saved.players.length} giocatori</div></div><button class="btn" data-act="resume">Riprendi</button></section>`:''}
+  ${clientSaved&&ONLINE&&!hs?`<section class="card resume"><div><strong>Partita online ${esc(clientSaved.code)}</strong><div class="small muted">Rientra come ${esc(clientSaved.name)}</div></div><div class="col"><button class="btn" data-act="rejoin">Rientra</button><button class="btn ghost" data-act="forgetJoin">No grazie</button></div></section>`:''}
+  ${hs?`<section class="card resume"><div><strong>Stanza online ${esc(hostSaved.G.code)}</strong><div class="small muted">Riaprila e gli altri si ricollegano da soli</div></div><div class="col"><button class="btn" data-act="resumeRoom">Riapri</button><button class="btn ghost" data-act="discardRoom">Chiudi</button></div></section>`:''}
+  <section class="card mode">
+    <div class="mode-ico" aria-hidden="true">📱</div>
+    <h2>Un telefono solo</h2>
+    <p class="muted small">Ve lo passate a turno e ognuno sceglie le coppie in segreto.</p>
+    <button class="btn primary wide" data-act="nav" data-to="setup">Gioca su un telefono</button>
+  </section>
+  <section class="card mode">
+    <div class="mode-ico" aria-hidden="true">📲📲📲</div>
+    <h2>Ognuno col suo telefono</h2>
+    <p class="muted small">Tutti nella stessa partita: ognuno sceglie sul proprio telefono, anche da stanze diverse.</p>
+    ${ONLINE?`<div class="ab2"><button class="btn sun" data-act="goHost">Crea partita</button><button class="btn" data-act="goJoin">Entra con codice</button></div>`
+      :`<p class="small note">${IN_CLAUDE?'Il gioco online e le foto reali funzionano nella versione pubblicata su GitHub, non in questa anteprima.':'Questo browser non supporta il gioco online.'}</p>`}
+  </section>
+  ${rulesCard()}
+  ${REAL_OK?'<p class="foot">Foto reali da Wikipedia e Wikimedia Commons, con licenze libere. Autori e licenze nei «Crediti delle foto» a fine round.</p>':''}`;
+},
+setup(){
+  const p=S.players;
+  return `${backBar('Un telefono solo')}
+  <section class="card">
+    <h2>Giocatori</h2>
+    <div class="chips">${p.length?p.map((pl,i)=>`<span class="chip">${dotN(i,pl.name)}${esc(pl.name)}<button data-act="rm" data-i="${i}" aria-label="Rimuovi ${esc(pl.name)}">×</button></span>`).join(''):'<p class="muted small">Aggiungi almeno 2 giocatori. Con 3 o più è molto più divertente.</p>'}</div>
+    ${p.length<MAXP?`<div class="row"><input id="newName" type="text" maxlength="16" placeholder="Nome del giocatore" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn sun" data-act="add">Aggiungi</button></div>`:`<p class="muted small">Massimo ${MAXP} giocatori.</p>`}
+  </section>
+  ${deckCard()}
+  ${settingsCard()}
   <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="start" ${p.length<2?'disabled':''}>Inizia la partita</button></div></div>`;
 },
 photos(){
   const n=PHOTOS.length, N=S.settings.images;
-  return `<header class="bar"><button class="btn back" data-act="back">‹ Indietro</button><span class="bar-title">Le vostre foto</span><span class="bar-spacer"></span></header>
-  <p class="intro">Persone, animali di casa, posti, oggetti, ricordi di viaggio: più sono diverse, più le coppie diventano divertenti. Le foto restano solo su questo dispositivo.</p>
+  return `${backBar('Le vostre foto','photosBack')}
+  <p class="intro">Persone, animali di casa, posti, oggetti, ricordi di viaggio: più sono diverse, più le coppie diventano divertenti. Le foto restano su questo dispositivo.</p>
   ${n?`<div class="grid" style="--cols:3">${PHOTOS.map(p=>`<div class="thumb"><img src="${p.src}" alt=""><button class="del" data-act="delPhoto" data-id="${p.id}" aria-label="Elimina foto">×</button></div>`).join('')}</div>
   <p class="small muted ct" style="margin-top:14px">${n} foto${n<N?`. Per un round solo con foto ne servono ${N}.`:''}</p>
   <div class="ct"><button class="btn ghost" data-act="clearPhotos">Elimina tutte le foto</button></div>`
@@ -368,38 +702,48 @@ photos(){
   <input type="file" id="pick" class="vh" accept="image/*" multiple tabindex="-1" aria-hidden="true">
   <div class="actionbar"><div class="ab"><label class="btn primary big" for="pick">Aggiungi foto</label></div></div>`;
 },
+hostSetup(){
+  return `${backBar('Crea partita')}
+  <section class="card">
+    <label class="field" for="myName">Il tuo nome</label>
+    <input id="myName" type="text" maxlength="16" value="${esc(UI.myName)}" placeholder="Come ti chiami?" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+  </section>
+  <section class="card">
+    <h2>Come funziona</h2>
+    <ol class="steps">
+      <li>Crei la stanza e ricevi un codice di 4 lettere.</li>
+      <li>Gli altri aprono il gioco sul loro telefono e inseriscono il codice, oppure inquadrano il QR.</li>
+      <li>Ognuno sceglie le coppie sul suo telefono; tu avvii i round e scopri le coppie.</li>
+    </ol>
+    <p class="small muted">Tieni il gioco aperto sul tuo telefono per tutta la partita: è lui a tenere i punti.</p>
+  </section>
+  <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="createRoom">Crea la stanza</button></div></div>`;
+},
+join(){
+  return `${backBar('Entra in partita')}
+  <section class="card">
+    <label class="field" for="joinCode">Codice della partita</label>
+    <input id="joinCode" class="codein" type="text" maxlength="4" value="${esc(UI.joinCode)}" placeholder="ABCD" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
+    <label class="field" for="joinName" style="margin-top:16px">Il tuo nome</label>
+    <input id="joinName" type="text" maxlength="16" value="${esc(UI.joinName||UI.myName)}" placeholder="Come ti chiami?" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+    ${NET.error?`<p class="err">${esc(NET.error)}</p>`:''}
+  </section>
+  <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="joinRoom">Entra nella partita</button></div></div>`;
+},
 handoff(){
-  const pi=curP(), p=S.players[pi], n=S.players.length;
+  const pi=curP(), p=S.players[pi], n=S.players.length, t=S.settings.timer;
   return `<div class="center handoff">
     <p class="muted">Round ${S.round} di ${S.settings.rounds}<br>Turno ${S.turn+1} di ${n}</p>
     <div class="avatar" style="background:${pcol(pi)}">${esc(initial(p.name))}</div>
     <h1>Passa il telefono a<span>${esc(p.name)}</span></h1>
-    <p class="muted">Gli altri non sbircino 🙈</p>
+    <p class="muted">Gli altri non sbircino 🙈${t?`<br>Avrai ${fmtLong(t)} per le tue coppie.`:''}</p>
     <button class="btn primary big" data-act="ready">Sono ${esc(p.name)}, inizio</button>
     <button class="btn ghost" data-act="quit">Termina la partita</button>
   </div>`;
 },
 pick(){
-  const pi=curP(), p=S.players[pi], K=S.settings.pairs, c=S.cur, N=S.board.length, cols=N===16?4:3, full=c.pairs.length>=K;
-  const tiles=S.board.map((id,i)=>{
-    const pr=c.pairs.find(q=>q[0]===i||q[1]===i), it=item(id);
-    let cls='tile', style='', badge='';
-    if(pr){cls+=' paired';style=`--c:${PAIRC[pr[2]]}`;badge=`<span class="badge">${pr[2]+1}</span>`;}
-    else if(c.pending===i) cls+=' pending';
-    else if(full) cls+=' dim';
-    const name=it.l||'Foto';
-    return `<button class="${cls}" style="${style}" data-act="tile" data-i="${i}" aria-label="${esc(name)}${pr?', coppia '+(pr[2]+1):''}">${art(id)}${it.l?`<span class="lbl">${esc(it.l)}</span>`:''}${badge}</button>`;
-  }).join('');
-  const dots=Array.from({length:K},(_,k)=>{const pr=c.pairs.find(q=>q[2]===k);return `<span class="pdot" style="${pr?'background:'+PAIRC[k]:''}"></span>`;}).join('');
-  const msg=c.pending!==null?'Ora tocca la carta da abbinare.':full?'Fatto! Controlla e conferma.':'Tocca due carte per formare una coppia.';
-  return `<header class="bar">
-      <div><div class="rnd">Round ${S.round} di ${S.settings.rounds}</div><div class="who-now">${dot(pi,26)}${esc(p.name)}</div></div>
-      <div class="counter"><div class="pdots">${dots}</div><div class="small muted">${c.pairs.length} di ${K} coppie</div></div>
-    </header>
-    <p class="instr">${msg}</p>
-    <div class="grid" style="--cols:${cols}" data-cols="${cols}">${tiles}</div>
-    <p class="tip">💡 Non cercare la coppia più geniale: cerca quella che faranno anche gli altri. Tocca una coppia già fatta per scioglierla.</p>
-    <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="confirm" ${full?'':'disabled'}>Conferma le coppie</button></div></div>`;
+  const pi=curP();
+  return pickHTML({roundTxt:`Round ${S.round} di ${S.settings.rounds}`,name:S.players[pi].name,ci:pi,board:S.board,cur:S.cur,K:S.settings.pairs,act:'confirm',label:'Conferma le coppie'});
 },
 revealIntro(){
   return `<div class="center">
@@ -411,62 +755,123 @@ revealIntro(){
   </div>`;
 },
 reveal(){
-  const o=S.revealOrder, i=S.revealIdx, r=o[i], n=r.who.length, last=i===o.length-1, all=S.players.length;
-  const A=item(r.x), B=item(r.y);
-  let pts;
-  if(n===1) pts=`<div class="pts zero">0 punti</div><p class="explain">Nessun altro ha fatto questa coppia, quindi ${esc(S.players[r.who[0]].name)} non prende punti.</p>`;
-  else pts=`<div class="pts">+${n-1} ${n-1===1?'punto':'punti'} a testa</div><p class="explain">${n===all?'Tutti d’accordo! ':''}Ognuno riceve 1 punto ${n-1===1?'dall’altro giocatore':'da ciascuno degli altri '+(n-1)} con la stessa coppia.</p><p class="say">🗣️ Ora spiegate perché avete abbinato queste due carte!</p>`;
-  const prev=o.slice(0,i).reverse().map(q=>`<div class="mini"><span class="mt">${art(q.x)}</span><span class="mt">${art(q.y)}</span><span class="mininames">${q.who.map(pi=>esc(S.players[pi].name)).join(', ')}</span><span class="minipts ${q.who.length===1?'zero':''}">+${q.who.length-1}</span></div>`).join('');
-  return `<p class="prog">Coppia ${i+1} di ${o.length}</p>
-    <div class="reveal ${n>1?'shared':''}">
-      <div class="pairshow">
-        <div class="pc"><div class="ft">${art(r.x)}</div><span class="l">${esc(A.l)}</span></div>
-        <span class="plus">+</span>
-        <div class="pc"><div class="ft">${art(r.y)}</div><span class="l">${esc(B.l)}</span></div>
-      </div>
-      <div class="whos">${r.who.map(chip).join('')}</div>
-      ${pts}
-    </div>
-    ${prev?`<h3 class="sub">Già scoperte</h3>${prev}`:''}
-    <div class="actionbar"><div class="ab">${!last?`<button class="btn" style="flex:0 0 auto" data-act="all">Salta</button>`:''}<button class="btn primary big" data-act="next">${last?'Vedi i punteggi':'Prossima coppia'}</button></div></div>`;
+  const last=S.revealIdx===S.revealOrder.length-1;
+  return revealHTML({order:S.revealOrder,idx:S.revealIdx,names:S.players.map(p=>p.name),total:S.players.length,you:-1})
+   +`<div class="actionbar"><div class="ab">${!last?`<button class="btn" style="flex:0 0 auto" data-act="all">Salta</button>`:''}<button class="btn primary big" data-act="next">${last?'Vedi i punteggi':'Prossima coppia'}</button></div></div>`;
 },
 scores(){
-  const R=S.settings.rounds, last=S.round>=R, rows=ranked(), top=S.revealOrder[S.revealOrder.length-1];
-  const tn=top?[item(top.x).l,item(top.y).l].filter(Boolean):[];
-  return `<div class="title-block"><p>Fine del round ${S.round} di ${R}</p><h1>Classifica</h1><p class="small" style="margin-top:6px">In verde i punti di questo round, a destra il totale.</p></div>
-    ${rows.map(x=>`<div class="srow ${x.rank===1&&x.p.total>0?'first':''}"><span class="rank">${medal(x.rank)}</span>${dot(x.i)}<span class="sname">${esc(x.p.name)}<span class="brk">${brk(x.i)}</span></span><span class="plus-pts">+${x.r}</span><span class="total">${x.p.total}</span></div>`).join('')}
-    ${top&&top.who.length>1?`<div class="card highlight" style="margin-top:18px"><span class="muted small">La coppia più condivisa</span><div class="hl-pair"><span class="mt lg">${art(top.x)}</span><span class="plus">+</span><span class="mt lg">${art(top.y)}</span></div>${tn.length===2?`<strong>${esc(tn[0])} e ${esc(tn[1])}</strong>, scelta`:'Scelta'} da ${top.who.length} giocatori</div>`:''}
-    <div class="actionbar"><div class="ab"><button class="btn primary big" data-act="${last?'final':'nextRound'}">${last?'Classifica finale 🏆':'Inizia il round '+(S.round+1)}</button></div></div>`;
+  const R=S.settings.rounds, last=S.round>=R;
+  return scoresHTML(S.players,S.roundPts,S.revealOrder,S.round,R)
+   +`<div class="actionbar"><div class="ab"><button class="btn primary big" data-act="${last?'final':'nextRound'}">${last?'Classifica finale 🏆':'Inizia il round '+(S.round+1)}</button></div></div>`;
 },
 final(){
-  const rows=ranked(), best=rows[0].p.total, win=rows.filter(x=>x.p.total===best);
-  const head=win.length>1?'Pareggio!':`Vince ${esc(win[0].p.name)}!`;
-  const sub=win.length>1?`${win.map(w=>esc(w.p.name)).join(' e ')} con ${best} punti a testa.`:`Con ${best} punti: la mente più in sintonia con il gruppo.`;
-  return `<header class="hero"><div class="bigemo">🏆</div><h1 style="margin-top:10px">${head}</h1><p class="lead">${sub}</p></header>
-    ${rows.map(x=>`<div class="srow ${x.rank===1?'first':''}"><span class="rank">${medal(x.rank)}</span>${dot(x.i)}<span class="sname">${esc(x.p.name)}</span><span class="total">${x.p.total}</span></div>`).join('')}
-    <div class="actionbar"><div class="ab"><button class="btn" data-act="newgame">Nuova partita</button><button class="btn primary big" data-act="rematch">Rivincita</button></div></div>`;
+  return finalHTML(S.players)+`<div class="actionbar"><div class="ab"><button class="btn" data-act="newgame">Nuova partita</button><button class="btn primary big" data-act="rematch">Rivincita</button></div></div>`;
+},
+credits(){
+  const board=(NET.mode&&P)?P.board:S.board;
+  const rows=board.filter(id=>id[0]==='e').map(id=>{
+    const it=item(id), w=it.w&&WIKI[it.w];
+    if(!w||!w.s) return '';
+    const f=(w.f||'').replace(/_/g,' '), c=f?CRED[f]:{a:'',l:''};
+    const href=f?'https://en.wikipedia.org/wiki/File:'+encodeURIComponent(f.replace(/ /g,'_')):'https://en.wikipedia.org/wiki/'+encodeURIComponent((w.p||it.w).replace(/ /g,'_'));
+    const meta=c?[c.a&&('di '+c.a),c.l].filter(Boolean).join(', ')||'Wikimedia Commons':'Carico autore e licenza…';
+    return `<a class="credit" href="${esc(href)}" target="_blank" rel="noopener"><span class="mt">${art(id)}</span><span class="cr"><strong>${esc(it.l)}</strong><span class="small muted">${esc(meta)}</span></span><span class="muted" aria-hidden="true">›</span></a>`;
+  }).join('');
+  return `${backBar('Crediti delle foto','creditsBack')}
+  <p class="intro">Le foto reali arrivano da Wikipedia e Wikimedia Commons e sono pubblicate con licenze libere. Tocca una foto per aprire la pagina originale.</p>
+  ${rows||'<p class="muted">In questo round non ci sono foto reali.</p>'}`;
+},
+online(){
+  if(!P){
+    const host=NET.mode==='host', off=NET.status==='offline';
+    return `<div class="center">
+      ${off?'<div class="bigemo">📡</div>':'<div class="spinner" aria-hidden="true"></div>'}
+      <h1 style="font-size:26px">${off?'Connessione non riuscita':host?'Creo la stanza…':'Mi collego alla partita '+esc(NET.code)+'…'}</h1>
+      ${off?`<p class="muted">Controlla di essere connesso a internet.</p><button class="btn primary" data-act="retryHost">Riprova</button>`:''}
+      <button class="btn ghost" data-act="leaveOnline">Annulla</button>
+    </div>`;
+  }
+  const banner=(NET.mode==='client'&&NET.status==='reconnecting')?'<div class="banner">Connessione persa, mi ricollego…</div>'
+    :(NET.mode==='host'&&NET.status==='offline')?'<div class="banner">Connessione instabile…</div>':'';
+  return banner+OV[P.phase]();
+}
+};
+
+/* ---------- Online views ---------- */
+const OV={
+lobby(){
+  const host=NET.mode==='host', on=P.players.filter(p=>p.online).length;
+  const qr=host?qrFor(P.code):null;
+  return `<header class="bar"><button class="btn back" data-act="leaveOnline">‹ Esci</button><span class="bar-title">Sala d’attesa</span><span class="bar-spacer"></span></header>
+  <section class="card ct">
+    <p class="muted small">Codice della partita</p>
+    <div class="code">${P.code.split('').map(c=>`<span>${c}</span>`).join('')}</div>
+    ${host?`${qr?`<img class="qr" src="${qr}" alt="Codice QR per entrare nella partita">`:''}
+      <p class="small muted">Gli altri inquadrano il QR, oppure aprono il gioco, toccano «Entra con codice» e scrivono queste lettere.</p>
+      <button class="btn sun wide" style="margin-top:12px" data-act="share">Invia il link</button>`
+      :`<p class="small muted">Sei dentro! Aspetta che l’host avvii la partita.</p>`}
+  </section>
+  <section class="card">
+    <h2>Giocatori <span class="muted small">${on} collegati</span></h2>
+    <div class="plist">${P.players.map((p,i)=>`<div class="prow ${p.online?'':'dim'}">${dotN(i,p.name)}<span class="pn">${esc(p.name)}${i===P.you?' <span class="muted small">(tu)</span>':''}${p.host?' <span class="tag">host</span>':''}</span>${p.online?'<span class="on">● online</span>':`<span class="off">offline</span>${host&&!p.host?`<button class="x" data-act="kick" data-i="${i}" aria-label="Rimuovi ${esc(p.name)}">×</button>`:''}`}</div>`).join('')}</div>
+  </section>
+  ${host?deckCard()+settingsCard():summaryCard(P.settings)}
+  ${host?`<div class="actionbar"><div class="ab"><button class="btn primary big" data-act="oStart" ${on<2?'disabled':''}>${on<2?'Aspetta almeno un giocatore':'Inizia la partita'}</button></div></div>`:waitBar('L’host avvierà la partita')}`;
+},
+pick(){
+  const me=P.players[P.you]||{name:''}, done=me.submitted||(OC.round===P.round&&OC.submitted);
+  if(done){
+    const act=P.players.filter(p=>p.online), n=act.filter(p=>p.submitted).length;
+    return `<div class="center wait">
+      <div class="bigemo">✅</div>
+      <h1>Coppie inviate!</h1>
+      ${timerHTML(true)}
+      <p class="muted">Pronti ${n} su ${act.length}. Aspettiamo gli altri…</p>
+      <div class="plist">${P.players.map((p,i)=>`<div class="prow ${p.online?'':'dim'}">${dotN(i,p.name)}<span class="pn">${esc(p.name)}${i===P.you?' <span class="muted small">(tu)</span>':''}</span><span class="st">${!p.online?'📴':p.submitted?'✅':'⏳'}</span></div>`).join('')}</div>
+      ${NET.mode==='host'?`<button class="btn ghost" data-act="forceReveal">Non aspettare: scopri adesso</button>`:''}
+    </div>`;
+  }
+  return pickHTML({roundTxt:`Round ${P.round} di ${P.settings.rounds}`,name:me.name,ci:P.you,board:P.board,cur:OC,K:P.settings.pairs,act:'oSubmit',label:'Invia le coppie'});
+},
+reveal(){
+  const host=NET.mode==='host', names=P.players.map(p=>p.name);
+  if(P.revealIdx<0||!P.revealOrder.length) return `<div class="center">
+    <div class="bigemo">🎉</div>
+    <h1>Tutti hanno scelto!</h1>
+    <p class="lead">Le coppie si scoprono una alla volta. Quelle solo di un giocatore valgono 0; quelle in comune valgono punti e chi le ha fatte deve spiegare perché.</p>
+    <p class="muted small">${P.revealOrder.length} coppie diverse in questo round</p>
+    ${host?`<button class="btn primary big" style="width:100%;max-width:360px" data-act="oReveal">Scopri le coppie</button>`:`<div class="waitnote" style="flex:none;width:100%">⏳ L’host sta per scoprire le coppie</div>`}
+  </div>`;
+  const idx=Math.min(P.revealIdx,P.revealOrder.length-1), last=idx>=P.revealOrder.length-1;
+  return revealHTML({order:P.revealOrder,idx,names,total:P.players.length,you:P.you})
+   +(host?`<div class="actionbar"><div class="ab">${!last?`<button class="btn" style="flex:0 0 auto" data-act="oAll">Salta</button>`:''}<button class="btn primary big" data-act="oNext">${last?'Vedi i punteggi':'Prossima coppia'}</button></div></div>`:waitBar('L’host scopre la prossima coppia'));
+},
+scores(){
+  const R=P.settings.rounds, last=P.round>=R;
+  return scoresHTML(P.players,P.roundPts,P.revealOrder,P.round,R)
+   +(NET.mode==='host'?`<div class="actionbar"><div class="ab"><button class="btn primary big" data-act="oNextRound">${last?'Classifica finale 🏆':'Inizia il round '+(P.round+1)}</button></div></div>`
+     :waitBar(last?'L’host mostra la classifica finale':'L’host avvia il prossimo round'));
+},
+final(){
+  return finalHTML(P.players)+(NET.mode==='host'
+    ?`<div class="actionbar"><div class="ab"><button class="btn" data-act="closeRoom">Chiudi la stanza</button><button class="btn primary big" data-act="oStart">Rivincita</button></div></div>`
+    :`<div class="actionbar"><div class="ab"><button class="btn big" data-act="leaveOnline">Esci</button></div></div>`);
 }
 };
 
 function render(){
-  $app.innerHTML=V[S.screen]();
+  const f=V[S.screen]||V.home;
+  $app.innerHTML=f();
   if(S.screen!==lastScreen){window.scrollTo(0,0);lastScreen=S.screen;}
   persist();
 }
-function pickFrom(list,k){
-  const fresh=shuffle(list.filter(x=>!S.used.includes(x)));
-  if(fresh.length>=k) return fresh.slice(0,k);
-  return fresh.concat(shuffle(list.filter(x=>S.used.includes(x)))).slice(0,k);
-}
+let rq=null;
+function scheduleRender(){if(rq)return;rq=requestAnimationFrame(()=>{rq=null;if(S.screen==='online')render();});}
+
+/* ---------- Local game ---------- */
+function curP(){return (S.turn+S.round-1)%S.players.length;}
 function newRound(){
-  const N=S.settings.images, deck=S.settings.deck;
-  const emo=POOL.map((_,i)=>'e'+i), ph=PHOTOS.map(p=>'p'+p.id);
-  let nPh=0;
-  if(deck==='foto') nPh=Math.min(N,ph.length);
-  else if(deck==='misto') nPh=Math.min(Math.floor(N/2),ph.length);
-  const chosen=pickFrom(ph,nPh).concat(pickFrom(emo,N-nPh));
-  S.board=shuffle(chosen);
-  S.used.push(...S.board);
+  S.board=makeBoard(S.settings,S.used);
   S.choices=new Array(S.players.length).fill(null);
   S.turn=0; S.cur={pairs:[],pending:null}; S.screen='handoff';
 }
@@ -475,20 +880,14 @@ function startGame(){
   S.players=S.players.map(p=>({name:p.name,total:0}));
   S.round=1; S.used=[]; newRound(); render();
 }
-function computeReveal(){
-  const m={};
-  S.choices.forEach((ps,pi)=>ps.forEach(([x,y])=>{const k=x+'|'+y;(m[k]=m[k]||{x,y,who:[]}).who.push(pi);}));
-  S.revealOrder=shuffle(Object.values(m)).sort((a,b)=>a.who.length-b.who.length);
-  S.revealIdx=0;
-  S.roundPts=S.players.map((_,pi)=>S.choices[pi].reduce((s,[x,y])=>s+m[x+'|'+y].who.length-1,0));
-  S.applied=false;
-}
 function goScores(){
   if(!S.applied){S.players.forEach((p,i)=>p.total+=S.roundPts[i]);S.applied=true;}
   S.screen='scores'; render();
 }
 function tapTile(i){
-  const c=S.cur, K=S.settings.pairs;
+  const online=S.screen==='online';
+  if(online&&(!P||P.phase!=='pick'||OC.submitted)) return;
+  const c=online?OC:S.cur, K=online?P.settings.pairs:S.settings.pairs;
   const pi=c.pairs.findIndex(p=>p[0]===i||p[1]===i);
   if(pi>=0){c.pairs.splice(pi,1);c.pending=null;render();return;}
   if(c.pending===null){
@@ -503,6 +902,8 @@ function tapTile(i){
   }
   render();
 }
+
+/* ---------- Photos upload ---------- */
 let busy=false;
 async function handleFiles(files){
   if(busy||!files||!files.length) return;
@@ -523,7 +924,254 @@ async function handleFiles(files){
   toast(ok?`${ok} foto aggiunte${memOnly?'. Restano solo finché la pagina è aperta':''}`:'Non riesco a leggere queste immagini: prova con foto JPG o PNG');
 }
 
+/* ---------- Online: shared ---------- */
+function freshNet(){return{mode:null,peer:null,conns:{},conn:null,code:'',name:'',pid:MYPID,status:'',attempts:0,tries:0,connecting:false,leaving:false,error:'',retryT:null,seen:{},lastHeard:0};}
+let NET=freshNet(), G=null, P=null;
+let OC={round:0,pairs:[],pending:null,submitted:false,sent:null};
+let libsP=null, wl=null, QR={code:null,url:null};
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.crossOrigin='anonymous';s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+function loadLibs(){
+  if(window.Peer) return Promise.resolve();
+  if(!libsP) libsP=Promise.all([loadScript(PEERJS),window.QRCode?0:loadScript(QRJS).catch(()=>{})]).catch(e=>{libsP=null;throw e;});
+  return libsP;
+}
+function qrFor(code){
+  if(QR.code===code) return QR.url;
+  let url=null;
+  try{
+    if(window.QRCode){
+      const d=document.createElement('div');
+      new QRCode(d,{text:joinURL(code),width:240,height:240,colorDark:'#1b1f4a',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+      const c=d.querySelector('canvas'); url=c?c.toDataURL():null;
+    }
+  }catch(e){}
+  QR={code,url}; return url;
+}
+async function keepAwake(){try{if(NET.mode&&'wakeLock' in navigator&&!wl&&document.visibilityState==='visible'){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null;});}}catch(e){}}
+function cleanupNet(){
+  const n=NET; n.leaving=true; clearTimeout(n.retryT);
+  try{n.conn&&n.conn.close();}catch(e){}
+  Object.values(n.conns).forEach(c=>{try{c.close();}catch(e){}});
+  try{n.peer&&n.peer.destroy();}catch(e){}
+  NET=freshNet(); G=null; P=null; deadline=null; MEDIA.clear();
+  OC={round:0,pairs:[],pending:null,submitted:false,sent:null};
+  try{wl&&wl.release();}catch(e){} wl=null;
+}
+function applyP(s){
+  if(NET.mode==='client'){try{localStorage.setItem(CKEY,JSON.stringify({code:NET.code,name:NET.name,t:Date.now()}));}catch(e){}}
+  P=s;
+  if(s.board&&s.board.length&&isReal()) ensureWiki(s.board);
+  if(s.phase==='pick'){
+    if(OC.round!==s.round){OC={round:s.round,pairs:[],pending:null,submitted:false,sent:null};deadline=null;}
+    if(s.timeLeft!=null&&!deadline){startTimer(s.timeLeft,onlineExpire);timerTotal=Math.max(s.timeLeft,(s.settings.timer||0)*1000,1);}
+    const me=s.players[s.you];
+    if(NET.mode==='client'&&OC.submitted&&me&&!me.submitted&&OC.sent) sendSubmit(OC.sent);
+  } else deadline=null;
+  if(S.screen==='online') render();
+}
+function onlineExpire(){
+  if(!P||P.phase!=='pick'||OC.submitted) return;
+  toast('⏰ Tempo scaduto! Inviate le coppie fatte finora');
+  submitOnline(true);
+}
+function submitOnline(force){
+  if(!P||OC.submitted) return;
+  if(!force&&OC.pairs.length!==P.settings.pairs) return;
+  const pairs=OC.pairs.map(([a,b])=>{const x=P.board[a],y=P.board[b];return x<y?[x,y]:[y,x];});
+  OC.submitted=true; OC.sent=pairs; OC.pending=null;
+  if(NET.mode==='host') hostSubmit(NET.pid,P.round,pairs);
+  else {sendSubmit(pairs); render();}
+}
+function sendSubmit(pairs){try{if(NET.conn&&NET.conn.open)NET.conn.send({t:'submit',round:P.round,pairs});}catch(e){}}
+
+/* ---------- Online: host ---------- */
+function pubState(you){
+  return {code:G.code,settings:G.settings,phase:G.phase,round:G.round,board:G.board,
+    players:G.players.map(p=>({name:p.name,total:p.total,online:p.online,submitted:p.pid in G.subs,host:!!p.host})),
+    timeLeft:G.phase==='pick'&&G.deadline?Math.max(0,G.deadline-Date.now()):null,
+    revealOrder:(G.phase==='reveal'||G.phase==='scores'||G.phase==='final')?G.revealOrder:[],
+    revealIdx:G.revealIdx,roundPts:G.roundPts,you};
+}
+function broadcast(){
+  if(!G) return;
+  G.players.forEach((p,i)=>{const c=NET.conns[p.pid];if(c&&c.open){try{c.send({t:'state',s:pubState(i)});}catch(e){}}});
+  try{localStorage.setItem(HKEY,JSON.stringify({G,t:Date.now()}));}catch(e){}
+  applyP(pubState(G.players.findIndex(p=>p.host)));
+}
+function sendMedia(c){
+  G.board.filter(id=>id[0]==='p').forEach(id=>netSrc(id).then(src=>{if(src&&c.open){try{c.send({t:'media',id,src});}catch(e){}}}));
+}
+function sendMediaAll(){Object.values(NET.conns).forEach(c=>sendMedia(c));}
+function uniqName(name,pid){
+  let n=name,k=2;
+  while(G.players.some(p=>p.pid!==pid&&p.name.toLowerCase()===n.toLowerCase())) n=name+' '+(k++);
+  return n;
+}
+function openHost(resume){
+  const p=new Peer(PEER_PREFIX+G.code.toLowerCase(),{debug:0});
+  NET.peer=p;
+  p.on('open',()=>{if(NET.peer!==p)return;NET.status='ok';NET.tries=0;broadcast();});
+  p.on('connection',c=>{
+    c.on('data',m=>{try{hostMsg(c,m);}catch(e){}});
+    c.on('close',()=>hostClose(c));
+    c.on('error',()=>{});
+  });
+  p.on('disconnected',()=>{if(NET.peer===p&&!p.destroyed)setTimeout(()=>{try{if(NET.peer===p&&!p.destroyed)p.reconnect();}catch(e){}},1500);});
+  p.on('error',e=>{
+    if(NET.peer!==p) return;
+    if(e.type==='unavailable-id'){
+      try{p.destroy();}catch(_){}
+      if(resume){
+        if(++NET.tries>12){NET.status='offline';render();return;}
+        setTimeout(()=>{if(NET.mode==='host'&&G)openHost(true);},3000);
+      } else {G.code=newCode();openHost(false);}
+    } else if(e.type==='browser-incompatible'){
+      toast('Questo browser non supporta il gioco online'); NET.status='offline'; render();
+    } else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){
+      NET.status='offline'; if(S.screen==='online') render();
+    }
+  });
+}
+function hostMsg(c,m){
+  if(!G||!m||typeof m!=='object') return;
+  if(m.t==='join'){
+    const pid=String(m.pid||'').slice(0,40);
+    if(!pid||pid===NET.pid) return;
+    let name=String(m.name||'').trim().slice(0,16)||'Giocatore';
+    let i=G.players.findIndex(p=>p.pid===pid);
+    if(i<0){
+      if(G.players.length>=MAXP){try{c.send({t:'error',msg:'La partita è piena.'});}catch(e){}return;}
+      G.players.push({pid,name:uniqName(name,pid),total:0,online:true});
+    } else G.players[i].online=true;
+    if(NET.conns[pid]&&NET.conns[pid]!==c){const old=NET.conns[pid];old.pid=null;try{old.close();}catch(e){}}
+    NET.conns[pid]=c; c.pid=pid; NET.seen[pid]=Date.now();
+    sendMedia(c); broadcast(); return;
+  }
+  const pid=c.pid; if(!pid||NET.conns[pid]!==c) return;
+  NET.seen[pid]=Date.now();
+  if(m.t==='ping') return;
+  if(m.t==='submit') hostSubmit(pid,Number(m.round),m.pairs);
+  else if(m.t==='leave') dropPlayer(pid,true);
+}
+function hostClose(c){
+  if(!G||!c.pid||NET.conns[c.pid]!==c) return;
+  delete NET.conns[c.pid];
+  dropPlayer(c.pid,false);
+}
+function dropPlayer(pid,left){
+  const i=G.players.findIndex(p=>p.pid===pid); if(i<0) return;
+  if(left){const c=NET.conns[pid];delete NET.conns[pid];if(c){c.pid=null;try{c.close();}catch(e){}}}
+  if(left&&G.phase==='lobby') G.players.splice(i,1);
+  else G.players[i].online=false;
+  if(!checkAll()) broadcast();
+}
+function hostSubmit(pid,round,pairs){
+  if(!G||G.phase!=='pick'||round!==G.round||(pid in G.subs)) return;
+  const K=G.settings.pairs, B=new Set(G.board), seen=new Set(), out=[];
+  (Array.isArray(pairs)?pairs:[]).slice(0,K).forEach(q=>{
+    if(!Array.isArray(q)||q.length<2) return;
+    const x=String(q[0]),y=String(q[1]);
+    if(x===y||!B.has(x)||!B.has(y)||seen.has(x)||seen.has(y)) return;
+    seen.add(x);seen.add(y);out.push(x<y?[x,y]:[y,x]);
+  });
+  G.subs[pid]=out;
+  if(!checkAll()) broadcast();
+}
+function checkAll(){
+  if(!G||G.phase!=='pick') return false;
+  const act=G.players.filter(p=>p.online);
+  if(act.length&&act.every(p=>p.pid in G.subs)){finalizeRound();return true;}
+  return false;
+}
+function startRound(){
+  G.round++; G.board=makeBoard(G.settings,G.used); G.subs={};
+  G.revealOrder=[]; G.revealIdx=-1; G.roundPts=[]; G.applied=false;
+  G.deadline=G.settings.timer?Date.now()+G.settings.timer*1000+1500:null;
+  G.phase='pick'; sendMediaAll(); broadcast();
+}
+function finalizeRound(){
+  if(!G||G.phase!=='pick') return;
+  G.players.forEach(p=>{if(!(p.pid in G.subs))G.subs[p.pid]=[];});
+  const r=computeOrder(G.players.map(p=>G.subs[p.pid]));
+  G.revealOrder=r.order; G.roundPts=r.pts; G.applied=false; G.deadline=null;
+  G.phase='reveal'; G.revealIdx=-1;
+  if(!r.order.length){goScoresHost();return;}
+  broadcast();
+}
+function goScoresHost(){
+  if(!G.applied){G.players.forEach((p,i)=>p.total+=G.roundPts[i]||0);G.applied=true;}
+  G.phase='scores'; broadcast();
+}
+
+/* ---------- Online: client ---------- */
+function san(s){
+  const n=(v,d=0)=>{v=Number(v);return isFinite(v)?v:d;}, st=s.settings||{};
+  return {code:String(s.code||'').replace(/[^A-Z]/g,'').slice(0,4),
+    settings:{rounds:n(st.rounds,5),images:n(st.images,12),pairs:n(st.pairs,4),timer:n(st.timer,0),deck:String(st.deck||'')},
+    phase:['lobby','pick','reveal','scores','final'].includes(s.phase)?s.phase:'lobby',
+    round:n(s.round),board:(Array.isArray(s.board)?s.board:[]).slice(0,16).map(String),
+    players:(Array.isArray(s.players)?s.players:[]).slice(0,MAXP).map(p=>({name:String(p.name||'').slice(0,20),total:n(p.total),online:!!p.online,submitted:!!p.submitted,host:!!p.host})),
+    timeLeft:s.timeLeft==null?null:n(s.timeLeft),
+    revealOrder:(Array.isArray(s.revealOrder)?s.revealOrder:[]).slice(0,100).map(q=>({x:String(q.x),y:String(q.y),who:(Array.isArray(q.who)?q.who:[]).map(v=>n(v,-1)).filter(v=>v>=0&&v<MAXP)})).filter(q=>q.who.length),
+    revealIdx:n(s.revealIdx,-1),roundPts:(Array.isArray(s.roundPts)?s.roundPts:[]).map(v=>n(v)),you:n(s.you)};
+}
+function clientMsg(m){
+  if(!m||typeof m!=='object') return;
+  NET.lastHeard=Date.now();
+  if(m.t==='ping') return;
+  if(m.t==='state'&&m.s) applyP(san(m.s));
+  else if(m.t==='media'){
+    const src=String(m.src||'');
+    if(/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(src)){MEDIA.set(String(m.id),src);scheduleRender();}
+  }
+  else if(m.t==='closed'){try{localStorage.removeItem(CKEY);}catch(e){}cleanupNet();S.screen='home';render();toast('L’host ha chiuso la partita');}
+  else if(m.t==='error') joinFail(String(m.msg||'Errore di connessione'));
+}
+function joinFail(msg){
+  const code=NET.code,name=NET.name;
+  cleanupNet(); NET.error=msg; UI.joinCode=code; UI.joinName=name; S.screen='join';
+  try{localStorage.removeItem(CKEY);}catch(e){} clientSaved=null; render();
+}
+function clientDrop(){
+  if(NET.mode!=='client'||NET.leaving) return;
+  NET.attempts++;
+  if(!P&&NET.attempts>=4){joinFail('Non riesco a collegarmi alla partita. Controllate la connessione a internet e riprovate.');return;}
+  NET.status='reconnecting'; if(S.screen==='online') render();
+  clearTimeout(NET.retryT);
+  NET.retryT=setTimeout(connectClient,Math.min(1500*NET.attempts,6000));
+}
+function connectClient(){
+  if(NET.mode!=='client'||NET.connecting) return;
+  NET.connecting=true;
+  const go=()=>{
+    if(NET.mode!=='client') return;
+    const c=NET.peer.connect(PEER_PREFIX+NET.code.toLowerCase(),{reliable:true,serialization:'json'});
+    NET.conn=c; let opened=false;
+    const to=setTimeout(()=>{if(!opened&&NET.conn===c){NET.conn=null;try{c.close();}catch(e){}NET.connecting=false;clientDrop();}},12000);
+    c.on('open',()=>{opened=true;clearTimeout(to);if(NET.conn!==c)return;NET.connecting=false;NET.attempts=0;NET.status='ok';NET.lastHeard=Date.now();try{c.send({t:'join',pid:NET.pid,name:NET.name});}catch(e){}if(S.screen==='online')render();});
+    c.on('data',m=>{if(NET.conn===c){try{clientMsg(m);}catch(e){}}});
+    c.on('close',()=>{clearTimeout(to);if(NET.conn===c){NET.conn=null;NET.connecting=false;clientDrop();}});
+    c.on('error',()=>{});
+  };
+  const p=NET.peer;
+  if(p&&!p.destroyed&&p.open&&!p.disconnected){go();return;}
+  try{p&&p.destroy();}catch(e){}
+  const np=new Peer({debug:0}); NET.peer=np;
+  np.on('open',()=>{if(NET.peer===np)go();});
+  np.on('error',e=>{
+    if(NET.peer!==np) return;
+    NET.connecting=false; NET.conn=null;
+    if(e.type==='peer-unavailable'){
+      if(!P){joinFail(`Nessuna partita con il codice ${NET.code}. Controlla le lettere e riprova.`);return;}
+      clientDrop();
+    } else if(e.type==='browser-incompatible') joinFail('Questo browser non supporta il gioco online.');
+    else clientDrop();
+  });
+}
+
+/* ---------- Actions ---------- */
 const A={
+  nav(el){S.screen=el.dataset.to||'home';NET.error='';render();},
   add(){
     const inp=document.getElementById('newName'); if(!inp) return;
     const n=inp.value.trim();
@@ -533,21 +1181,36 @@ const A={
     const ni=document.getElementById('newName'); if(ni) ni.focus();
   },
   rm(el){S.players.splice(+el.dataset.i,1);render();},
-  set(el){const k=el.dataset.k;S.settings[k]=k==='deck'?el.dataset.v:+el.dataset.v;const mp=Math.floor(S.settings.images/2);if(S.settings.pairs>mp)S.settings.pairs=mp;render();},
+  set(el){
+    const k=el.dataset.k;
+    S.settings[k]=k==='deck'?el.dataset.v:+el.dataset.v;
+    const mp=Math.floor(S.settings.images/2); if(S.settings.pairs>mp) S.settings.pairs=mp;
+    if(NET.mode==='host'&&G&&G.phase==='lobby'){G.settings=Object.assign({},S.settings);broadcast();}
+    else render();
+  },
   start(){startGame();},
-  resume(){S=saved;saved=null;if(S.screen==='pick'){S.screen='handoff';S.cur={pairs:[],pending:null};}render();},
-  photos(){S.screen='photos';render();},
-  back(){S.screen='setup';render();},
+  resume(){S=saved;saved=null;if(S.screen==='pick'){S.screen='handoff';S.cur={pairs:[],pending:null};}if(isReal())ensureWiki(S.board);render();},
+  photos(){UI.photosBack=S.screen;S.screen='photos';render();},
+  photosBack(){S.screen=UI.photosBack||'home';render();},
+  credits(){UI.creditsBack=S.screen;S.screen='credits';loadCredits((NET.mode&&P)?P.board:S.board);render();},
+  creditsBack(){S.screen=UI.creditsBack||'home';render();},
   delPhoto(el){const id=el.dataset.id;setPhotos(PHOTOS.filter(p=>p.id!==id));idbDel(id).catch(()=>{});render();},
   clearPhotos(){if(!confirm('Eliminare tutte le foto da questo dispositivo?'))return;setPhotos([]);idbClear().catch(()=>{});render();},
-  ready(){S.screen='pick';S.cur={pairs:[],pending:null};render();},
+  ready(){
+    S.screen='pick'; S.cur={pairs:[],pending:null};
+    if(S.settings.timer) startTimer(S.settings.timer*1000,()=>{if(S.screen!=='pick')return;toast('⏰ Tempo scaduto!');A.confirm(null,true);});
+    else deadline=null;
+    render();
+  },
   tile(el){tapTile(+el.dataset.i);},
-  confirm(){
-    if(S.cur.pairs.length!==S.settings.pairs) return;
+  confirm(el,force){
+    if(S.screen!=='pick') return;
+    if(!force&&S.cur.pairs.length!==S.settings.pairs) return;
+    deadline=null;
     S.choices[curP()]=S.cur.pairs.map(([a,b])=>{const x=S.board[a],y=S.board[b];return x<y?[x,y]:[y,x];});
     S.turn++; S.cur={pairs:[],pending:null};
     if(S.turn<S.players.length) S.screen='handoff';
-    else {computeReveal(); S.screen='revealIntro';}
+    else {const r=computeOrder(S.choices);S.revealOrder=r.order;S.roundPts=r.pts;S.revealIdx=0;S.applied=false;S.screen=r.order.length?'revealIntro':'scores';if(!r.order.length){goScores();return;}}
     render();
   },
   reveal(){S.screen='reveal';S.revealIdx=0;render();},
@@ -560,8 +1223,90 @@ const A={
   quit(){
     if(!confirm('Vuoi terminare la partita in corso? I punteggi andranno persi.')) return;
     try{localStorage.removeItem(KEY);}catch(e){}
+    deadline=null;
     const keep={players:S.players.map(p=>({name:p.name,total:0})),settings:S.settings};
-    S=Object.assign(defaultState(),keep); saved=null; render();
+    S=Object.assign(defaultState(),keep,{screen:'setup'}); saved=null; render();
+  },
+  /* online */
+  goHost(){toast('Un attimo…');loadLibs().then(()=>{S.screen='hostSetup';render();}).catch(()=>toast('Per giocare online serve una connessione a internet'));},
+  goJoin(){NET.error='';toast('Un attimo…');loadLibs().then(()=>{S.screen='join';render();}).catch(()=>toast('Per giocare online serve una connessione a internet'));},
+  createRoom(){
+    const inp=document.getElementById('myName'), name=inp?inp.value.trim().slice(0,16):'';
+    if(!name){toast('Scrivi il tuo nome');if(inp)inp.focus();return;}
+    if(!window.Peer){toast('Per giocare online serve una connessione a internet');return;}
+    UI.myName=name;
+    cleanupNet(); NET.mode='host'; NET.name=name;
+    G={code:newCode(),settings:Object.assign({},S.settings),phase:'lobby',players:[{pid:MYPID,name,total:0,online:true,host:true}],round:0,board:[],used:[],subs:{},revealOrder:[],revealIdx:-1,roundPts:[],applied:false,deadline:null};
+    hostSaved=null; clientSaved=null; try{localStorage.removeItem(CKEY);}catch(e){}
+    S.screen='online'; render(); openHost(false); keepAwake();
+  },
+  resumeRoom(){
+    const h=hostSaved;
+    loadLibs().then(()=>{
+      cleanupNet(); NET.mode='host'; G=h.G; hostSaved=null;
+      G.players.forEach(p=>{if(!p.host)p.online=false;});
+      const me=G.players.find(p=>p.host); if(me){me.pid=MYPID;NET.name=me.name;}
+      S.settings=Object.assign(S.settings,G.settings);
+      S.screen='online'; render(); openHost(true); keepAwake();
+    }).catch(()=>toast('Per giocare online serve una connessione a internet'));
+  },
+  discardRoom(){try{localStorage.removeItem(HKEY);}catch(e){}hostSaved=null;render();},
+  retryHost(){if(NET.mode==='host'&&G){NET.status='';NET.tries=0;render();openHost(true);}},
+  joinRoom(){
+    const ci=document.getElementById('joinCode'), ni=document.getElementById('joinName');
+    const code=(ci?ci.value:'').toUpperCase().replace(/[^A-Z]/g,''), name=(ni?ni.value:'').trim().slice(0,16);
+    UI.joinCode=code; UI.joinName=name;
+    if(code.length!==4){NET.error='Il codice è fatto di 4 lettere.';render();return;}
+    if(!name){NET.error='Scrivi il tuo nome.';render();return;}
+    if(!window.Peer){toast('Per giocare online serve una connessione a internet');return;}
+    UI.myName=name;
+    cleanupNet(); NET.mode='client'; NET.code=code; NET.name=name;
+    clientSaved=null;
+    S.screen='online'; render(); connectClient(); keepAwake();
+  },
+  rejoin(){
+    const cs=clientSaved; if(!cs) return;
+    loadLibs().then(()=>{UI.joinCode=cs.code;UI.joinName=cs.name;S.screen='join';render();A.joinRoom();}).catch(()=>toast('Per giocare online serve una connessione a internet'));
+  },
+  forgetJoin(){try{localStorage.removeItem(CKEY);}catch(e){}clientSaved=null;render();},
+  share(){
+    if(!P) return;
+    const url=joinURL(P.code), text=`Entra nella mia partita di Stessa Idea, codice ${P.code}`;
+    if(navigator.share) navigator.share({title:'Stessa Idea',text,url}).catch(()=>{});
+    else if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('Link copiato'),()=>toast(url));
+    else toast(url);
+  },
+  kick(el){
+    if(NET.mode!=='host'||!G||G.phase!=='lobby') return;
+    const i=+el.dataset.i, p=G.players[i];
+    if(p&&!p.host&&!p.online){G.players.splice(i,1);broadcast();}
+  },
+  oStart(){
+    if(NET.mode!=='host'||!G) return;
+    if(G.players.filter(p=>p.online).length<2){toast('Serve almeno un altro giocatore collegato');return;}
+    G.players.forEach(p=>p.total=0); G.round=0; G.used=[]; startRound();
+  },
+  oSubmit(){submitOnline(false);},
+  forceReveal(){if(NET.mode==='host'&&confirm('Scoprire le coppie senza aspettare chi non ha finito?'))finalizeRound();},
+  oReveal(){if(NET.mode==='host'&&G){G.revealIdx=0;broadcast();}},
+  oNext(){if(NET.mode!=='host'||!G)return;if(G.revealIdx<G.revealOrder.length-1){G.revealIdx++;broadcast();}else goScoresHost();},
+  oAll(){if(NET.mode==='host'&&G){G.revealIdx=G.revealOrder.length-1;broadcast();}},
+  oNextRound(){if(NET.mode!=='host'||!G)return;if(G.round>=G.settings.rounds){G.phase='final';broadcast();}else startRound();},
+  closeRoom(){
+    if(!confirm('Chiudere la partita per tutti?')) return;
+    Object.values(NET.conns).forEach(c=>{try{c.send({t:'closed'});}catch(e){}});
+    try{localStorage.removeItem(HKEY);}catch(e){}
+    setTimeout(()=>{cleanupNet();S.screen='home';render();},300);
+  },
+  leaveOnline(){
+    if(NET.mode==='host'){
+      if(!P){cleanupNet();S.screen='home';render();return;}
+      A.closeRoom(); return;
+    }
+    if(P&&P.phase!=='lobby'&&P.phase!=='final'&&!confirm('Vuoi uscire dalla partita?')) return;
+    try{NET.conn&&NET.conn.open&&NET.conn.send({t:'leave'});}catch(e){}
+    try{localStorage.removeItem(CKEY);}catch(e){}
+    setTimeout(()=>{cleanupNet();S.screen='home';render();},150);
   }
 };
 
@@ -571,17 +1316,33 @@ document.addEventListener('click',e=>{
   const f=A[el.dataset.act]; if(f) f(el);
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target&&e.target.id==='newName'){e.preventDefault();A.add();}
+  if(e.key!=='Enter'||!e.target) return;
+  const id=e.target.id;
+  if(id==='newName'){e.preventDefault();A.add();}
+  else if(id==='myName'){e.preventDefault();A.createRoom();}
+  else if(id==='joinName'||id==='joinCode'){e.preventDefault();A.joinRoom();}
+});
+document.addEventListener('input',e=>{
+  if(e.target&&e.target.id==='joinCode'){const v=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');if(v!==e.target.value)e.target.value=v;}
 });
 document.addEventListener('change',e=>{
-  if(e.target&&e.target.id==='pick'){const fs=e.target.files;handleFiles(fs);}
+  if(e.target&&e.target.id==='pick') handleFiles(e.target.files);
+});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState!=='visible') return;
+  if(NET.mode==='client'&&!NET.connecting&&(!NET.conn||!NET.conn.open)){clearTimeout(NET.retryT);connectClient();}
+  if(NET.mode==='host'&&NET.peer&&NET.peer.disconnected&&!NET.peer.destroyed){try{NET.peer.reconnect();}catch(e){}}
+  keepAwake();
 });
 
+/* ---------- Start ---------- */
+const hm=(location.hash||'').match(/^#([A-Za-z]{4})$/);
+if(hm&&ONLINE){UI.joinCode=hm[1].toUpperCase();S.screen='join';loadLibs().catch(()=>{});}
 let loaded=false;
 function firstRender(){if(!loaded){loaded=true;render();}}
 idbAll().then(a=>setPhotos(a||[])).catch(()=>{}).finally(()=>{if(loaded)render();else firstRender();});
 setTimeout(firstRender,1500);
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
+if(!IN_CLAUDE&&'serviceWorker' in navigator&&location.protocol.indexOf('http')===0){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{});});}
 </script>
 </body>
 </html>
